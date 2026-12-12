@@ -1,0 +1,1031 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Məşq">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2563eb">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Məşq Proqramım v6.2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+(function(){
+  try{
+    var p=localStorage.getItem('gym_theme_pref')||'auto';
+    var dark=p==='dark'||(p==='auto'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.dataset.theme=dark?'dark':'light';
+  }catch(e){}
+})();
+</script>
+<style>
+:root{
+  --bg:#eceae1;--ink:#0f1115;--muted:#6b7280;--line:#e7e4da;--card:#ffffff;
+  --blue:#2563eb;--blue-soft:#eaf1ff;--green:#16a34a;--green-soft:#e8f7ee;
+  --amber:#facc15;--amber-deep:#a16207;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 6px 18px rgba(16,24,40,.06);--radius:18px;
+  font-family:'Sora',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);}
+body{max-width:520px;margin:0 auto;min-height:100vh;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+input,select{font-family:inherit;}
+.app{padding:18px 16px 120px;}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;}
+.hi{font-size:13px;color:var(--muted);font-weight:500;}
+.name{font-size:24px;font-weight:800;letter-spacing:-.4px;display:flex;align-items:center;gap:8px;}
+.name .edit{font-size:12px;color:var(--blue);font-weight:600;background:var(--blue-soft);padding:4px 8px;border-radius:20px;}
+.datechip{text-align:right;font-size:12px;color:var(--muted);font-weight:600;line-height:1.5;}
+.datechip b{display:block;font-size:15px;color:var(--ink);font-weight:700;}
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+.back{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;background:#f5f6f8;padding:9px 14px;border-radius:30px;}
+.bar h2{font-size:19px;font-weight:800;margin:0;letter-spacing:-.3px;}
+.lbl{font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:var(--muted);font-weight:700;margin:22px 4px 10px;}
+
+/* Calendar */
+.calcard{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:10px;}
+.calnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.calnav .cl{font-size:16px;font-weight:800;letter-spacing:-.2px;}
+.calnav button{font-size:18px;font-weight:800;color:var(--muted);width:34px;height:34px;border-radius:10px;background:#f5f6f8;}
+.calhead,.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
+.calhead div{text-align:center;font-size:10px;font-weight:700;color:var(--muted);padding-bottom:4px;}
+.cal-cell{position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;border-radius:11px;color:var(--ink);}
+.cal-cell.empty{visibility:hidden;}
+.cal-cell.done{background:var(--blue);color:#fff;font-weight:800;}
+.cal-cell.done.core{background:#86efac;color:#14532d;}
+.cal-cell.done.both{background:linear-gradient(135deg,var(--blue) 50%,#86efac 50%);color:#fff;}
+.cal-cell.today{outline:2px solid var(--green);outline-offset:-2px;}
+.cal-cell.done i{display:none;}
+.calcount{font-size:12px;font-weight:700;color:var(--blue);margin-top:12px;text-align:center;background:var(--blue-soft);padding:8px;border-radius:12px;}
+
+/* Day detail */
+.dd{background:var(--card);border:1.5px solid var(--blue);border-radius:var(--radius);padding:15px 16px;box-shadow:var(--shadow);margin-bottom:14px;display:none;}
+.dd.show{display:block;}
+.dd-date{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.3px;}
+.dd-prog{font-size:15px;font-weight:800;color:var(--blue);margin:6px 0 8px;letter-spacing:-.2px;}
+.dd-ex{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:6px 0;border-top:1px solid #f3f4f6;}
+.dd-ex span{color:var(--ink);font-weight:600;flex:1;}
+.dd-ex b{color:var(--muted);font-weight:700;text-align:right;white-space:nowrap;}
+.dd-close{margin-top:12px;font-size:12px;font-weight:700;color:var(--muted);text-align:center;}
+.dd-actions{display:flex;gap:8px;margin:10px 0 4px;}
+.dd-actions button{flex:1;font-size:12.5px;font-weight:800;padding:11px;border-radius:12px;border:1.5px solid var(--line);background:#f5f6f8;color:var(--blue);}
+.dd-actions button.del{color:#dc2626;background:#fdecec;border-color:#f7caca;}
+.danger{flex:1;font-size:12px;font-weight:700;color:#dc2626;background:#fdecec;border:1.5px solid #f7caca;border-radius:12px;padding:11px;}
+
+/* Program cards */
+.pcard{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.pcard:active{transform:scale(.99);}
+.pcard .ptitle{font-size:18px;font-weight:800;letter-spacing:-.3px;}
+.pcard .psub{font-size:12.5px;color:var(--muted);font-weight:500;margin-top:3px;}
+.pcard.active{border-color:var(--blue);background:linear-gradient(0deg,var(--blue-soft),#fff);}
+.pcard.active .ptitle{color:var(--blue);}
+.tag{font-size:10.5px;font-weight:800;padding:5px 10px;border-radius:30px;white-space:nowrap;}
+.tag.blue{background:var(--blue);color:#fff;}
+.tag.ghost{background:#f1f2f4;color:var(--muted);}
+.go{font-size:20px;color:#c2c6cf;font-weight:800;}
+.pleft{flex:1;min-width:0;}
+.setactive{font-size:11px;font-weight:700;color:var(--blue);background:var(--blue-soft);padding:6px 10px;border-radius:20px;margin-top:10px;display:inline-block;}
+
+/* Day rows */
+.day{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:15px 16px;box-shadow:var(--shadow);margin-bottom:11px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.day:active{transform:scale(.99);}
+.day .dname{font-size:16px;font-weight:700;letter-spacing:-.2px;}
+.day .dmeta{font-size:12px;color:var(--muted);margin-top:3px;font-weight:500;}
+.day.last{border-color:var(--blue);background:linear-gradient(0deg,var(--blue-soft),#fff);}
+.day.next{border-color:var(--green);background:linear-gradient(0deg,var(--green-soft),#fff);}
+.statetag{font-size:10px;font-weight:800;padding:5px 9px;border-radius:20px;white-space:nowrap;}
+.statetag.blue{background:var(--blue);color:#fff;}
+.statetag.green{background:var(--green);color:#fff;}
+
+/* Workout */
+.wkhead{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;}
+.wkhead .wt{font-size:17px;font-weight:800;letter-spacing:-.3px;}
+.wkhead .ws{font-size:12px;color:var(--muted);margin-top:2px;font-weight:500;}
+.wkhead .wdate{text-align:right;font-size:11px;color:var(--muted);font-weight:600;}
+.wkhead .wdate b{display:block;color:var(--blue);font-size:14px;font-weight:800;}
+.ex{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden;}
+.exhead{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.exhead:active{background:#fafbfc;}
+.exname{font-size:15.5px;font-weight:700;letter-spacing:-.2px;}
+.exscheme{font-size:12px;color:var(--muted);margin-top:3px;font-weight:600;}
+.exright{display:flex;align-items:center;gap:10px;}
+.exsets{font-size:11px;font-weight:800;color:var(--blue);background:var(--blue-soft);padding:5px 9px;border-radius:20px;}
+.exsets.zero{color:var(--muted);background:#f1f2f4;}
+.chev{font-size:13px;color:#bcc1cb;transition:.2s;}
+.ex.open .chev{transform:rotate(90deg);}
+.exbody{display:none;padding:0 16px 14px;}
+.ex.open .exbody{display:block;}
+.setrow{display:grid;grid-template-columns:30px 1fr 1fr 58px 54px;gap:7px;align-items:center;padding:7px 0;border-top:1px solid #f3f4f6;}
+.setrow.bw{grid-template-columns:30px 1fr 58px 54px;}
+.setrow.done{background:#f0fdf4;margin:0 -8px;padding-left:8px;padding-right:8px;border-radius:10px;}
+.setactions{display:flex;align-items:center;justify-content:flex-end;gap:4px;}
+.donebtn,.delset{width:25px;height:30px;border-radius:9px;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center;}
+.donebtn{background:#eef2f7;color:#9ca3af;}
+.donebtn.on{background:var(--green);color:#fff;}
+.delset{background:#f8fafc;color:#cbd0d8;}
+.rirfield select{font-size:13px;padding-left:3px;padding-right:3px;}
+.variantwrap{font-size:12px;font-weight:700;color:var(--muted);margin:2px 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.variant{flex:1;min-width:160px;border:1.5px solid var(--line);border-radius:11px;padding:9px 8px;font-size:13px;font-weight:700;background:#fff;color:var(--ink);}
+.variant:focus{outline:none;border-color:var(--blue);}
+.exdel{display:block;width:100%;margin-top:10px;font-size:12px;font-weight:700;color:#dc2626;background:#fdecec;border:1.5px solid #f7caca;border-radius:11px;padding:10px;}
+.addex{display:block;width:100%;margin:4px 0 10px;border:1.6px dashed #b9c0cb;border-radius:14px;padding:14px;font-size:14px;font-weight:800;color:var(--ink);background:#f3f4f6;}
+.addex:active{background:#e9ebef;}
+.setno{font-size:13px;font-weight:800;color:var(--muted);text-align:center;}
+.setrow input,.setrow select{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 8px;font-size:15px;font-weight:700;text-align:center;background:#fff;color:var(--ink);}
+.setrow input:focus,.setrow select:focus{outline:none;border-color:var(--blue);}
+.field{position:relative;}
+.field .cap{position:absolute;top:-7px;left:10px;font-size:9px;font-weight:800;letter-spacing:.5px;color:var(--muted);background:#fff;padding:0 4px;text-transform:uppercase;}
+.coachhint{font-size:11.5px;color:#1d4ed8;font-weight:700;margin:8px 0 0;line-height:1.45;background:#eff6ff;padding:9px 11px;border-radius:11px;}
+.noteinput{width:100%;min-height:64px;resize:vertical;border:1.5px solid var(--line);border-radius:11px;padding:10px 11px;font:600 12px/1.45 inherit;color:var(--ink);background:#fff;margin-top:10px;}
+.noteinput:focus{outline:none;border-color:var(--blue);}
+.restpick{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;color:var(--muted);margin-top:9px;}
+.restpick select{border:1.5px solid var(--line);border-radius:10px;padding:8px;background:#fff;font-weight:700;color:var(--ink);}
+.coachcard{background:linear-gradient(135deg,#fff,#f4f8ff);border:1.5px solid #cfe0ff;border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);margin:12px 0;}
+.coachcard .ct{font-size:13px;font-weight:800;color:var(--blue);margin-bottom:6px;}
+.coachcard .cb{font-size:12px;line-height:1.55;color:var(--ink);font-weight:600;}
+.backupstatus{font-size:11px;color:var(--muted);font-weight:700;text-align:center;margin-top:8px;}
+.suggest{font-size:11.5px;color:var(--green);font-weight:700;margin:9px 0 0;line-height:1.45;background:var(--green-soft);padding:9px 11px;border-radius:11px;}
+.addset{margin-top:11px;width:100%;border:1.6px dashed #cdd3dc;border-radius:13px;padding:12px;font-size:14px;font-weight:800;color:var(--blue);background:#fbfcfe;}
+.addset:active{background:#f3f6ff;}
+.exfoot{margin-top:11px;display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--muted);border-top:1px solid #f3f4f6;padding-top:10px;}
+.exfoot b{color:var(--ink);}
+.rest{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;width:calc(100% - 32px);max-width:488px;background:var(--amber);color:#1a1500;border-radius:16px;padding:12px 16px;display:none;align-items:center;justify-content:space-between;box-shadow:0 10px 30px rgba(161,98,7,.3);z-index:40;}
+.rest.show{display:flex;}
+.rest.ding{animation:ding .5s ease 3;}
+.rest.alarm{background:#ef4444;color:#fff;animation:ding .4s ease infinite;}
+.rest.alarm .rt,.rest.alarm .rl{color:#fff;}
+.rest.alarm button{background:rgba(255,255,255,.25);color:#fff;}
+@keyframes ding{0%,100%{background:var(--amber);}50%{background:#f59e0b;}}
+.rest .rt{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--amber-deep);}
+.rest .rl{font-size:11px;opacity:.8;font-weight:700;}
+.rest button{color:#1a1500;font-weight:800;font-size:13px;background:rgba(0,0,0,.12);padding:8px 12px;border-radius:30px;}
+#flash{position:fixed;inset:0;background:var(--amber);z-index:200;opacity:0;pointer-events:none;}
+#flash.go{animation:flash .45s ease 2;}
+@keyframes flash{0%,100%{opacity:0;}50%{opacity:.75;}}
+.finish{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;width:calc(100% - 32px);max-width:488px;background:var(--blue);color:#fff;border-radius:16px;padding:16px;font-size:16px;font-weight:800;box-shadow:0 10px 30px rgba(37,99,235,.35);z-index:30;display:none;}
+.finish.show{display:block;}
+.finish:active{transform:translateX(-50%) scale(.99);}
+.backup{display:flex;gap:8px;margin-top:8px;}
+.backup button{flex:1;font-size:12px;font-weight:700;color:var(--muted);background:#f5f6f8;border:1.5px solid var(--line);border-radius:12px;padding:11px;}
+
+/* v4 additions */
+.setrow.warmup{background:#fff8e6;margin:0 -8px;padding-left:8px;padding-right:8px;border-radius:10px;}
+.setbadge{font-size:9px;font-weight:900;padding:3px 5px;border-radius:7px;background:#eef2ff;color:#3730a3;display:inline-block;}
+.setbadge.warm{background:#fff1c2;color:#92400e;}
+.addsetrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px;}
+.addwarm{width:100%;border:1.6px dashed #e2b84b;border-radius:13px;padding:12px 8px;font-size:12.5px;font-weight:800;color:#92400e;background:#fffaf0;}
+.whybox{margin-top:9px;border:1px solid #e5e7eb;border-radius:11px;background:#fafafa;padding:8px 10px;}
+.whybox summary{cursor:pointer;font-size:11.5px;font-weight:800;color:#374151;}
+.whybox div{font-size:11.5px;line-height:1.45;color:#4b5563;font-weight:600;margin-top:7px;}
+.blockbtn{margin-top:8px;background:#2563eb;color:#fff;border-radius:10px;padding:8px 10px;font-size:11.5px;font-weight:800;}
+.notice-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.notice-actions button{background:#eaf1ff;color:#1d4ed8;padding:7px 9px;border-radius:10px;font-size:11px;font-weight:800;}
+.alarmcard{background:#fff7ed;border-color:#fed7aa;}
+.alarmcard .ct{color:#c2410c;}
+.alarmtest{margin-top:8px;background:#fff;border:1px solid #fed7aa;border-radius:10px;padding:8px 10px;font-size:11px;font-weight:800;color:#9a3412;}
+.modal{position:fixed;inset:0;background:rgba(15,17,21,.45);z-index:300;display:none;align-items:flex-end;justify-content:center;padding:16px;}
+.modal.show{display:flex;}
+.modalbox{width:100%;max-width:488px;background:#fff;border-radius:20px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.25);}
+.modaltitle{font-size:17px;font-weight:800;margin-bottom:10px;}
+.modalinput{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px;font-size:15px;font-weight:700;outline:none;}
+.modalinput:focus{border-color:var(--blue);}
+.didyou{font-size:11px;font-weight:800;color:var(--muted);margin:10px 0 6px;}
+.suggestchips{display:flex;flex-wrap:wrap;gap:6px;max-height:150px;overflow:auto;}
+.suggestchips button{background:#f3f4f6;border:1px solid #e5e7eb;border-radius:10px;padding:7px 9px;font-size:11px;font-weight:700;}
+.modalactions{display:flex;gap:8px;margin-top:14px;}
+.modalactions button{flex:1;padding:11px;border-radius:12px;font-weight:800;font-size:13px;}
+.modalactions .primary{background:var(--blue);color:#fff;}
+.modalactions .secondary{background:#f3f4f6;color:#374151;}
+
+
+/* v6 guide + custom-default UI */
+.guidegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.guidebtn{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px 12px;text-align:left;box-shadow:var(--shadow);}
+.guidebtn b{display:block;font-size:14px;font-weight:800;color:var(--ink);}
+.guidebtn span{display:block;font-size:11px;color:var(--muted);font-weight:600;line-height:1.4;margin-top:4px;}
+.tiergroup{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:14px 14px 8px;box-shadow:var(--shadow);margin-bottom:12px;}
+.tiergroup h3{margin:0 0 8px;font-size:16px;letter-spacing:-.2px;}
+.tierrow{display:grid;grid-template-columns:38px 1fr;gap:8px;padding:9px 0;border-top:1px solid #f0f1f3;align-items:start;}
+.tierrow:first-of-type{border-top:none;}
+.tierbadge{display:inline-flex;align-items:center;justify-content:center;min-height:28px;border-radius:9px;font-size:11px;font-weight:900;padding:0 6px;background:#eef2ff;color:#3730a3;}
+.tierbadge.s{background:#dcfce7;color:#166534;}.tierbadge.ap{background:#e0f2fe;color:#075985;}.tierbadge.a{background:#f3f4f6;color:#374151;}.tierbadge.b{background:#fff7ed;color:#9a3412;}.tierbadge.c{background:#fee2e2;color:#991b1b;}
+.tiername{font-size:12.5px;font-weight:800;line-height:1.35;}.tiernote{font-size:11px;color:var(--muted);font-weight:600;line-height:1.45;margin-top:2px;}
+.guideintro{font-size:11.5px;line-height:1.55;color:var(--muted);font-weight:600;margin:0 2px 12px;}
+.settable{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;box-shadow:var(--shadow);font-size:11px;}
+.settable th,.settable td{padding:9px 7px;border-bottom:1px solid #eef0f3;vertical-align:top;text-align:left;line-height:1.4;}
+.settable th{font-size:9px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);background:#f8fafc;}
+.settable td:first-child{font-weight:800;color:var(--ink);}.settable td:nth-child(2),.settable td:nth-child(3),.settable td:nth-child(4){white-space:nowrap;font-weight:800;}
+.tierchip{font-size:9px;font-weight:900;border-radius:8px;padding:3px 6px;margin-left:5px;vertical-align:1px;background:#dcfce7;color:#166534;}
+.defaultactions{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap;}
+.defaultactions button{flex:1;min-width:130px;border-radius:10px;padding:9px 8px;font-size:11px;font-weight:800;background:#f3f4f6;color:#374151;border:1px solid #e5e7eb;}
+.defaultactions .make{background:#eaf1ff;color:#1d4ed8;border-color:#cfe0ff;}.defaultactions .remove{background:#fff1f2;color:#be123c;border-color:#fecdd3;}
+.restorebox{margin:8px 0 12px;background:#fff;border:1.5px dashed #cbd5e1;border-radius:13px;padding:10px;}
+.restorebox .rtit{font-size:11px;font-weight:800;color:var(--muted);margin-bottom:7px;}.restorebox button{margin:3px 4px 3px 0;background:#f3f4f6;border-radius:9px;padding:7px 8px;font-size:10.5px;font-weight:800;color:#374151;}
+.planrule{background:#f8fafc;border:1px solid #e5e7eb;border-radius:13px;padding:10px 11px;font-size:11px;line-height:1.5;color:#475569;font-weight:650;margin-bottom:10px;}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:var(--green);color:#fff;font-weight:800;font-size:13px;padding:12px 18px;border-radius:30px;z-index:60;opacity:0;transition:.25s;pointer-events:none;}
+.toast.show{opacity:1;}
+.hide{display:none !important;}
+
+/* v6.2 — iPhone/system Dark Mode + manual theme selector */
+.themebtn{font-size:11px;font-weight:800;white-space:nowrap;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:8px 10px;border-radius:999px;box-shadow:var(--shadow);}
+.topright{display:flex;align-items:center;gap:9px;}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f1115;--ink:#f3f4f6;--muted:#9ca3af;--line:#2a303b;--card:#171b22;
+  --blue:#60a5fa;--blue-soft:#172554;--green:#4ade80;--green-soft:#123322;
+  --amber:#facc15;--amber-deep:#422006;
+  --shadow:0 1px 2px rgba(0,0,0,.25),0 8px 22px rgba(0,0,0,.25);
+}
+html[data-theme="dark"] .back,
+html[data-theme="dark"] .calnav button,
+html[data-theme="dark"] .tag.ghost,
+html[data-theme="dark"] .addex,
+html[data-theme="dark"] .backup button,
+html[data-theme="dark"] .modalactions .secondary,
+html[data-theme="dark"] .suggestchips button,
+html[data-theme="dark"] .defaultactions button,
+html[data-theme="dark"] .restorebox button{background:#222731!important;color:var(--ink)!important;border-color:var(--line)!important;}
+html[data-theme="dark"] .pcard.active{background:linear-gradient(0deg,#172554,var(--card));}
+html[data-theme="dark"] .day.last{background:linear-gradient(0deg,#172554,var(--card));}
+html[data-theme="dark"] .day.next{background:linear-gradient(0deg,#123322,var(--card));}
+html[data-theme="dark"] .setrow input,
+html[data-theme="dark"] .setrow select,
+html[data-theme="dark"] .variant,
+html[data-theme="dark"] .noteinput,
+html[data-theme="dark"] .restpick select,
+html[data-theme="dark"] .modalinput{background:#11151b!important;color:var(--ink)!important;border-color:var(--line)!important;}
+html[data-theme="dark"] .field .cap{background:#11151b!important;color:var(--muted)!important;}
+html[data-theme="dark"] .settable{background:var(--card)!important;}
+html[data-theme="dark"] .settable th{background:#20252e!important;color:var(--muted)!important;}
+html[data-theme="dark"] .settable th,html[data-theme="dark"] .settable td{border-color:var(--line)!important;}
+html[data-theme="dark"] .coachcard{background:linear-gradient(135deg,var(--card),#151d2b)!important;border-color:#29456d!important;}
+html[data-theme="dark"] .coachhint{background:#14233d!important;color:#93c5fd!important;}
+html[data-theme="dark"] .suggest{background:#123322!important;color:#86efac!important;}
+html[data-theme="dark"] .whybox{background:#141820!important;border-color:var(--line)!important;}
+html[data-theme="dark"] .whybox summary,html[data-theme="dark"] .whybox div{color:#cbd5e1!important;}
+html[data-theme="dark"] .setrow.warmup{background:#2b2414!important;}
+html[data-theme="dark"] .addset{background:#171b22!important;border-color:#475569!important;}
+html[data-theme="dark"] .addwarm{background:#2b2414!important;border-color:#8a6a20!important;color:#fcd34d!important;}
+html[data-theme="dark"] .modal{background:rgba(0,0,0,.68)!important;}
+html[data-theme="dark"] .alarmcard{background:#2b1d13!important;border-color:#7c4a22!important;}
+html[data-theme="dark"] .alarmtest{background:#171b22!important;border-color:#7c4a22!important;color:#fdba74!important;}
+html[data-theme="dark"] .danger,html[data-theme="dark"] .exdel{background:#35171a!important;border-color:#6b252a!important;color:#fca5a5!important;}
+html[data-theme="dark"] .tierrow{border-color:var(--line)!important;}
+html[data-theme="dark"] .tierbadge.a{background:#29303a!important;color:#e5e7eb!important;}
+html[data-theme="dark"] .guideintro,html[data-theme="dark"] .tiernote{color:var(--muted)!important;}
+html[data-theme="dark"] .dd-ex{border-color:var(--line)!important;}
+html[data-theme="dark"] .dd-actions button{background:#222731!important;border-color:var(--line)!important;}
+html[data-theme="dark"] .themebtn{background:#20252e;color:#f3f4f6;}
+@media(max-width:390px){.themebtn{padding:7px 8px;font-size:10px}.topright{gap:6px}.datechip{font-size:10px}.datechip b{font-size:13px}}
+
+</style>
+</head>
+<body>
+<div class="app">
+<div id="flash"></div>
+
+  <section id="view-home">
+    <div class="top">
+      <div>
+        <div class="hi">Xoş gəldin</div>
+        <div class="name"><span id="userName">Movlud</span><button class="edit" onclick="editName()">ad ✎</button></div>
+      </div>
+      <div class="topright"><button class="themebtn" id="themeBtn" onclick="cycleTheme()" title="Tema: Auto / Dark / Light">◐ Auto</button><div class="datechip"><span id="weekday">—</span><b id="today">—</b></div></div>
+    </div>
+
+    <div class="lbl">Təqvim — davamlılıq</div>
+    <div class="calcard">
+      <div class="calnav">
+        <button onclick="changeMonth(-1)">‹</button>
+        <div class="cl" id="calLabel">—</div>
+        <button onclick="changeMonth(1)">›</button>
+      </div>
+      <div class="calhead"><div>B.e</div><div>Ç.a</div><div>Çər</div><div>C.a</div><div>Cüm</div><div>Şə</div><div>Ba</div></div>
+      <div class="calgrid" id="calGrid"></div>
+      <div class="calcount" id="calCount">Bu ay: 0 məşq</div>
+    </div>
+    <div class="dd" id="dayDetail"></div>
+    <div id="coachSummary"></div>
+
+
+    <div class="lbl">Bələdçi</div>
+    <div class="guidegrid">
+      <button class="guidebtn" onclick="openRankings()"><b>Hərəkət reytinqi</b><span>S → A+ → A və sənin üçün uyğunluq qeydləri</span></button>
+      <button class="guidebtn" onclick="openSetGuide()"><b>Həftəlik set cədvəli</b><span>Min · sənin hədəfin · praktik max</span></button>
+    </div>
+    <div class="planrule"><b>2 yoxsa 3 gün?</b><br>Əvvəlcədən yalnız 2 dəfə gedəcəyini bilirsənsə <b>2 Günlük</b> seç. 3 günlük həftədə bir günü gözlənilmədən buraxsan, həftəni sıfırlama: növbəti zal girişində növbəti yaşıl günü et (1→2→3 dövrü davam etsin).</div>
+
+    <div class="lbl">Proqramlar</div>
+    <div id="programList"></div>
+
+
+    <div class="lbl">Siqnal etibarlılığı</div>
+    <div class="coachcard alarmcard" id="alarmSupport">
+      <div class="ct">Arxa-fon taymeri</div>
+      <div class="cb" id="alarmSupportText">Taymer exact timestamp + WebAudio + watchdog ilə işləyir. Chrome başqa tətbiqdə prosesi dondurarsa səs gecikə bilər; qayıdan kimi vaxt bitibsə dərhal xəbərdarlıq edilir.</div>
+      <button class="alarmtest" onclick="testAlarm()">🔔 Siqnalı test et</button>
+    </div>
+
+    <div class="lbl">Data təhlükəsizliyi</div>
+    <div class="backup">
+      <button onclick="exportData()">⬇︎ JSON backup</button>
+      <button onclick="document.getElementById('imp').click()">⬆︎ JSON bərpa</button>
+      <input id="imp" type="file" accept="application/json" class="hide" onchange="importData(this)">
+    </div>
+    <div class="backup"><button onclick="restoreAutoBackup()">↶ Son avtomatik backupı bərpa et</button></div>
+    <div class="backupstatus" id="backupStatus">Avtomatik lokal JSON backup aktivdir</div>
+    <div class="backup"><button class="danger" onclick="resetAll()">🗑 Bütün tarixçəni sıfırla</button></div>
+  </section>
+
+  <section id="view-program" class="hide">
+    <div class="bar"><button class="back" onclick="goHome()">‹ Geri</button><h2 id="progTitle"></h2></div>
+    <div class="lbl">Günlər — <span style="color:var(--blue)">mavi=sonuncu</span>, <span style="color:var(--green)">yaşıl=növbəti</span></div>
+    <div id="dayList"></div>
+  </section>
+
+
+  <section id="view-rankings" class="hide">
+    <div class="bar"><button class="back" onclick="goHome()">‹ Geri</button><h2>Hərəkət reytinqi</h2></div>
+    <div class="guideintro">Bu tier siyahısı “mütləq elmi qalib” deyil: hipertrofiya sübutu, biomekanika, stabil progres, təhlükəsizlik və sənin şəxsi uyğunluğun birlikdə nəzərə alınıb. S tier = ən praktik əsas seçim; A+ = əla; A = çox yaxşı; B/C = işləyir, amma səndə və ya məqsədində daha yaxşı alternativ var.</div>
+    <div id="rankingList"></div>
+  </section>
+
+  <section id="view-sets" class="hide">
+    <div class="bar"><button class="back" onclick="goHome()">‹ Geri</button><h2>Həftəlik set cədvəli</h2></div>
+    <div class="guideintro">Bunlar <b>iş setləridir</b>; isinmə setləri sayılmır. “Min” inkişafı başlatmaq/saxlamaq üçün praktik minimum, “Hədəf” sənin 60–70 dəqiqəlik proqramın, “Max” isə daha çox vaxt/bərpa tələb edən yuxarı həddir. Compound-lardan gələn dolayı qol/glute yükü ayrıca nəzərə alınır.</div>
+    <div id="setGuideTable"></div>
+  </section>
+
+  <section id="view-workout" class="hide">
+    <div class="bar"><button class="back" onclick="backToProgram()">‹ Geri</button><h2 id="wkTitleTop">Məşq</h2></div>
+    <div class="wkhead">
+      <div><div class="wt" id="wkDayName"></div><div class="ws" id="wkProgName"></div></div>
+      <div class="wdate">bu məşq<b id="wkDate"></b></div>
+    </div>
+    <div id="prevExtraNotice"></div>
+    <div id="exList"></div>
+  </section>
+</div>
+
+
+<div class="modal" id="addExerciseModal" onclick="if(event.target===this)closeAddExercise()">
+  <div class="modalbox">
+    <div class="modaltitle">Əlavə hərəkət</div>
+    <input class="modalinput" id="addExerciseInput" autocomplete="off" placeholder="Hərəkətin adını yaz..." oninput="updateExerciseSuggestions()">
+    <div class="didyou" id="didYouMeanLabel">Did you mean?</div>
+    <div class="suggestchips" id="exerciseSuggestions"></div>
+    <div class="modalactions">
+      <button class="secondary" onclick="closeAddExercise()">Ləğv et</button>
+      <button class="primary" onclick="confirmAddExercise()">Əlavə et</button>
+    </div>
+  </div>
+</div>
+
+<div class="rest" id="restBar">
+  <div><div class="rl">İSTİRAHƏT</div><div class="rt" id="restTime">01:30</div></div>
+  <div style="display:flex;gap:8px;"><button onclick="addRest(30)">+30s</button><button onclick="stopRest()">Dayandır</button></div>
+</div>
+<button class="finish" id="finishBtn" onclick="finishWorkout()">✓ Məşqi bitir və yadda saxla</button>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- STORAGE (offline + two-copy local JSON recovery) ---------- */
+const APP_VERSION=6;
+const Store=(()=>{let ok=false,mem={};try{localStorage.setItem('__t','1');localStorage.removeItem('__t');ok=true;}catch(e){ok=false;}
+ const get=k=>{try{return ok?localStorage.getItem(k):(mem[k]||null);}catch(e){return mem[k]||null;}};
+ const set=(k,v)=>{try{if(ok)localStorage.setItem(k,v);else mem[k]=v;}catch(e){mem[k]=v;}};
+ const parse=r=>{try{return r?JSON.parse(r):null;}catch(e){return null;}};
+ return{
+  load(){return parse(get('gym_v2'))||parse(get('gym_v2_recovery'))||parse(get('gym_v2_shadow'));},
+  save(o){const next=JSON.stringify(o);const current=get('gym_v2');if(current&&current!==next)set('gym_v2_shadow',current);set('gym_v2',next);set('gym_v2_recovery',next);},
+  autoBackup(){return parse(get('gym_v2_shadow'))||parse(get('gym_v2_recovery'));},
+  backupTime(){const b=parse(get('gym_v2_shadow'))||parse(get('gym_v2_recovery'));return b&&b.meta?b.meta.updatedAt:null;}
+ };})();
+
+/* ---------- PROGRAM DATA (seed w = suggested start weight kg) ---------- */
+const PROGRAMS={
+ twice:{title:'2 Günlük',sub:'Full Body — yalnız 2 dəfə gedəcəyin həftələr üçün; 3 günlük proqramla eyni hərəkət datasını paylaşır',days:[
+  {id:'A',name:'Gün A — Full Body Heavy',ex:[
+   {n:'Incline Smith Press',gid:'heavyPress',s:'3×6–10 · S tier',w:40,tier:'S'},
+   {n:'Seated Machine Chest Press',s:'2×8–15 · S tier',w:85,tier:'S'},
+   {n:'Turnik (Pull-up — bodyweight)',gid:'verticalPull',s:'2×6–12 · S tier',w:null,tier:'S'},
+   {n:'Leg Press',s:'3×10–15 · S tier',w:100,tier:'S'},
+   {n:'Lateral Raise',s:'2×12–20 · S tier',w:12.5,tier:'S'},
+   {n:'Overhead Cable Triceps Extension',gid:'triceps',s:'2×10–15 · S tier',w:null,tier:'S'},
+   {n:'Incline Dumbbell Curl',gid:'biceps',s:'2×8–15 · S tier',w:null,tier:'S'},
+   {n:'Face Pull',s:'1–2×15–20 · A / qamət',w:50,support:true,tier:'A'},
+   {n:'Hanging Knee / Leg Raise',s:'2×8–15 · A+',bw:true,support:true,tier:'A+'},
+   {n:'Stretch / Mobility Finisher',s:'1×180–300 san',bw:true,unit:'san',trackOnly:true,support:true}]},
+  {id:'B',name:'Gün B — Full Body Volume',ex:[
+   {n:'Incline Machine Press — Volume',gid:'volumePress',s:'3×8–12 · S tier',w:null,tier:'S'},
+   {n:'Pec Deck',s:'2×10–15 · S/A+',w:55,tier:'A+'},
+   {n:'Seated Cable Row',gid:'row',s:'3×8–15 · S tier',w:50,tier:'S'},
+   {n:'DB Romanian Deadlift',gid:'hamstring',s:'2×8–12 · A+ · yalnız rahatdırsa',w:20,tier:'A+'},
+   {n:'Lateral Raise',s:'2×12–20 · S tier',w:12.5,tier:'S'},
+   {n:'Reverse Pec Deck',gid:'rearDelt',s:'2×12–20 · S tier',w:40,tier:'S'},
+   {n:'Triceps Rope Pushdown',gid:'tricepsB',s:'2×10–15 · A+',w:40,tier:'A+'},
+   {n:'Hammer Curl',gid:'bicepsB',s:'2×8–15 · A',w:15,tier:'A'},
+   {n:'Face Pull',s:'1–2×15–20 · A / qamət',w:50,support:true,tier:'A'},
+   {n:'Hanging Knee / Leg Raise',s:'2×8–15 · A+',bw:true,support:true,tier:'A+'},
+   {n:'Stretch / Mobility Finisher',s:'1×180–300 san',bw:true,unit:'san',trackOnly:true,support:true}]}]},
+ three:{title:'3 Günlük',sub:'60–70 dəq · sinə/çiyin/qol prioriteti + qamət/core · rolling 1→2→3',days:[
+  {id:'1',name:'Gün 1 — UPPER Heavy',ex:[
+   {n:'Incline Smith Press',gid:'heavyPress',s:'3×6–10 · S tier',w:40,tier:'S'},
+   {n:'Seated Machine Chest Press',s:'2×8–15 · S tier',w:85,tier:'S'},
+   {n:'Turnik (Pull-up — bodyweight)',gid:'verticalPull',s:'2×6–12 · S tier',w:null,tier:'S'},
+   {n:'Lateral Raise',s:'3×12–20 · S tier',w:12.5,tier:'S'},
+   {n:'Overhead Cable Triceps Extension',gid:'triceps',s:'2×10–15 · S tier',w:null,tier:'S'},
+   {n:'Incline Dumbbell Curl',gid:'biceps',s:'2×8–15 · S tier',w:null,tier:'S'},
+   {n:'Face Pull',s:'2×15–20 · A / qamət',w:50,support:true,tier:'A'},
+   {n:'Hanging Knee / Leg Raise',s:'2×8–15 · A+',bw:true,support:true,tier:'A+'},
+   {n:'Stretch / Mobility Finisher',s:'1×180–300 san',bw:true,unit:'san',trackOnly:true,support:true}]},
+  {id:'2',name:'Gün 2 — LOWER + Kürək / Qamət',ex:[
+   {n:'Leg Press',s:'3×10–15 · S tier',w:100,tier:'S'},
+   {n:'Leg Extension',s:'2×10–15 · A+',w:null,tier:'A+'},
+   {n:'DB Romanian Deadlift',gid:'hamstring',s:'3×8–12 · A+ · yalnız rahatdırsa',w:20,tier:'A+'},
+   {n:'Seated Cable Row',gid:'row',s:'3×8–15 · S tier',w:50,tier:'S'},
+   {n:'Reverse Pec Deck',gid:'rearDelt',s:'2×12–20 · S tier',w:40,tier:'S'},
+   {n:'Face Pull',s:'2×15–20 · A / qamət',w:50,support:true,tier:'A'},
+   {n:'Pallof Press',gid:'coreMove',s:'2×10–15 · A+',w:15,support:true,tier:'A+'},
+   {n:'Stretch / Mobility Finisher',s:'1×180–300 san',bw:true,unit:'san',trackOnly:true,support:true}]},
+  {id:'3',name:'Gün 3 — UPPER Volume',ex:[
+   {n:'Incline Machine Press — Volume',gid:'volumePress',s:'3×8–12 · S tier',w:null,tier:'S'},
+   {n:'Pec Deck',s:'2×10–15 · S/A+',w:55,tier:'A+'},
+   {n:'Seated Cable Row',gid:'row',s:'2×8–15 · S tier',w:50,tier:'S'},
+   {n:'Lateral Raise',s:'3×12–20 · S tier',w:12.5,tier:'S'},
+   {n:'Triceps Rope Pushdown',gid:'tricepsB',s:'2×10–15 · A+',w:40,tier:'A+'},
+   {n:'Hammer Curl',gid:'bicepsB',s:'2×8–15 · A',w:15,tier:'A'},
+   {n:'Face Pull',s:'2×15–20 · A / qamət',w:50,support:true,tier:'A'},
+   {n:'Hanging Knee / Leg Raise',s:'2×8–15 · A+',bw:true,support:true,tier:'A+'},
+   {n:'Stretch / Mobility Finisher',s:'1×180–300 san',bw:true,unit:'san',trackOnly:true,support:true}]}]},
+ four:{title:'4 Günlük',sub:'Alternativ — əsas plan deyil',days:[
+  {id:'1',name:'Gün 1 — Sinə + Triceps + Side Delt',ex:[{n:'Incline Smith Press',gid:'heavyPress',s:'3×6–10',w:40},{n:'Seated Machine Chest Press',s:'3×8–15',w:85},{n:'Lateral Raise',s:'3×12–20',w:12.5},{n:'Overhead Cable Triceps Extension',gid:'triceps',s:'2×10–15',w:null}]},
+  {id:'2',name:'Gün 2 — Kürək + Rear Delt',ex:[{n:'Turnik (Pull-up — bodyweight)',gid:'verticalPull',s:'3×6–12',w:null},{n:'Seated Cable Row',gid:'row',s:'3×8–15',w:50},{n:'Reverse Pec Deck',gid:'rearDelt',s:'2×12–20',w:40},{n:'Face Pull',s:'2×15–20',w:50}]},
+  {id:'3',name:'Gün 3 — Lower + Core',ex:[{n:'Leg Press',s:'3×10–15',w:100},{n:'Leg Extension',s:'2×10–15',w:null},{n:'DB Romanian Deadlift',gid:'hamstring',s:'3×8–12',w:20},{n:'Pallof Press',gid:'coreMove',s:'2×10–15',w:15}]},
+  {id:'4',name:'Gün 4 — Çiyin + Qol',ex:[{n:'Lateral Raise',s:'4×12–20',w:12.5},{n:'Incline Dumbbell Curl',gid:'biceps',s:'3×8–15',w:null},{n:'Triceps Rope Pushdown',gid:'tricepsB',s:'3×10–15',w:40}]}]},
+ five:{title:'5 Günlük',sub:'Alternativ — əsas plan deyil',days:[
+  {id:'1',name:'Gün 1 — Heavy Chest',ex:[{n:'Incline Smith Press',gid:'heavyPress',s:'3×6–10',w:40},{n:'Seated Machine Chest Press',s:'3×8–15',w:85}]},
+  {id:'2',name:'Gün 2 — Back + Rear Delt',ex:[{n:'Turnik (Pull-up — bodyweight)',gid:'verticalPull',s:'3×6–12',w:null},{n:'Seated Cable Row',gid:'row',s:'3×8–15',w:50},{n:'Reverse Pec Deck',gid:'rearDelt',s:'2×12–20',w:40},{n:'Face Pull',s:'2×15–20',w:50}]},
+  {id:'3',name:'Gün 3 — Arms + Side Delt',ex:[{n:'Incline Dumbbell Curl',gid:'biceps',s:'3×8–15',w:null},{n:'Overhead Cable Triceps Extension',gid:'triceps',s:'3×10–15',w:null},{n:'Lateral Raise',s:'4×12–20',w:12.5}]},
+  {id:'4',name:'Gün 4 — Lower + Core',ex:[{n:'Leg Press',s:'3×10–15',w:100},{n:'Leg Extension',s:'2×10–15',w:null},{n:'DB Romanian Deadlift',gid:'hamstring',s:'3×8–12',w:20},{n:'Pallof Press',gid:'coreMove',s:'2×10–15',w:15}]},
+  {id:'5',name:'Gün 5 — Chest Volume',ex:[{n:'Incline Machine Press — Volume',gid:'volumePress',s:'3×8–12',w:null},{n:'Pec Deck',s:'3×10–15',w:55},{n:'Lateral Raise',s:'2×12–20',w:12.5}]}]},
+ core:{title:'Core & Qamət',sub:'Əlavə — 15–20 dəqiqə',days:[
+  {id:'C1',name:'Gün 1 — Core sabitliyi',ex:[{n:'Hip Flexor Stretch (hər tərəf)',s:'2×30 san',bw:true,unit:'san'},{n:'Glute Bridge',s:'3×12–15',bw:true},{n:'Pallof Press',gid:'coreMove',s:'3×10–15',w:15},{n:'Side Plank (hər tərəf)',s:'3×20–30 san',bw:true,unit:'san'}]},
+  {id:'C2',name:'Gün 2 — Thoracic / Scapula',ex:[{n:'Thoracic Extension (foam roller/bench)',s:'2×8–10',bw:true},{n:'Bird Dog',s:'3×8–10',bw:true},{n:'Face Pull',s:'2×15–20',w:50},{n:'Reverse Pec Deck',gid:'rearDelt',s:'2×12–20',w:40}]}]}
+};
+const ORDER=['twice','core','three','four','five'];
+
+/* Tier guide = evidence-informed practical ranking, not an absolute scientific leaderboard. */
+const TIER_GUIDE=[
+ {g:'Sinə',items:[
+  ['S','Incline Smith Press (15–30°)','Üst sinə, stabil overload; sənin əsas heavy pressin.'],
+  ['S','Incline Machine Press','Üst sinə, failure-a yaxın təhlükəsiz işləmək rahatdır.'],
+  ['S','Seated / Converging Chest Press','Ümumi sinə həcmi; səndə stack 85 kg-a çatıb. 15–20 təkrara qədər progres olar.'],
+  ['A+','Pec Deck','Presslərə əla əlavə; 2 set çox vaxt kifayətdir.'],
+  ['A+','Incline Dumbbell Press','Böyük ROM və stretch; setup/stabilizasiya daha çox enerji alır.'],
+  ['A','Incline Barbell Press','Çox yaxşıdır, amma sırf hipertrofiya üçün Smith/machine daha praktik ola bilər.'],
+  ['A','Flat Dumbbell / Barbell Press','Ümumi sinə üçün yaxşı alternativ.'] ]},
+ {g:'Çiyin',items:[
+  ['S','Cable / DB / Machine Lateral Raise','Yan delt; çiyini vizual enliləşdirən əsas seçim.'],
+  ['S','Reverse Pec Deck','Arxa delt üçün ən praktik seçimlərdən.'],
+  ['A+','Cable Rear-Delt Fly','Arxa delt üçün yaxşı alternativ.'],
+  ['A','Machine / DB Shoulder Press','Ön delt; səndə incline presslərdən onsuz da çox yük alır.'],
+  ['A','Face Pull','Hipertrofiyadan çox rear-delt/rotator/scapula və qamət dəstəyi.'] ]},
+ {g:'Biceps / ön qol',items:[
+  ['S','Incline Dumbbell Curl','Lengthened-position biceps üçün güclü seçim.'],
+  ['S','Preacher Curl','Stabil və ölçülə bilən progres.'],
+  ['A+','Cable Curl','Daimi gərginlik, rahat progres.'],
+  ['A+','EZ-Bar Curl','Qətiyyən “mənasız” deyil; sabit və praktik.'],
+  ['A','Hammer Curl','Brachialis + brachioradialis; qol/ön qol qalınlığına yaxşı əlavə.'] ]},
+ {g:'Triceps',items:[
+  ['S','Overhead Cable Triceps Extension','Long head uzun vəziyyətdə yüklənir; DB versiyası sənin biləyinə uyğun deyil.'],
+  ['A+','Rope / Bar Pushdown','Stabil, rahat və təhlükəsiz progres.'],
+  ['A','Triceps Machine','Yaxşı və stabil seçim.'],
+  ['A','Close-Grip Press','Compound alternativ; ayrıca lazım deyil.'],
+  ['B','Overhead DB Extension','Ümumi olaraq işləyir, amma səndə bilək narahatlığı verdiyi üçün istifadə etmə.'] ]},
+ {g:'Kürək / lat',items:[
+  ['S','Pull-up / Weighted Pull-up','Səndə ağrısızdır; lat pulldown əvəzinə əsas vertical pull.'],
+  ['S','Lat Pulldown','Ümumi olaraq S-dir, amma səndə büzdüm nahiyəsini ağrıtdığı üçün uyğun deyil.'],
+  ['S','Seated Cable Row — medium grip','Sənin xoşladığın horizontal pull; qamət + middle back üçün əsas seçim.'],
+  ['S','Chest-Supported Row','Çox yaxşıdır, amma səndə hiss zəifdir; məcburi deyil.'],
+  ['A+','Seated Machine Row','Stabil alternativ.'],
+  ['A','One-arm DB Row','Yaxşı alternativ.'],
+  ['A','Face Pull','Scapula/rear-delt/rotator dəstəyi; əsas “mass row” deyil.'] ]},
+ {g:'Ayaq / glute / hamstring',items:[
+  ['S','Leg Press','Quad üçün səndə əsas, rahat və ölçülə bilən seçim.'],
+  ['S','Hack Squat','Varsa güclü quad seçimi.'],
+  ['A+','Leg Extension','Quad-a birbaşa yük; Leg Press-i tamamlayır.'],
+  ['S','Seated Leg Curl','Hamstring üçün çox güclü seçim; sənin zalda yoxdursa alternativ seç.'],
+  ['S','Romanian Deadlift','Ümumi olaraq S-dir, amma səndə büzdüm narahatlığı olubsa məcbur etmə.'],
+  ['A+','DB Romanian Deadlift','Səndə barbell RDL-dən daha uyğun ola bilər; yalnız ağrısızdırsa.'],
+  ['A','Lying Leg Curl','İşləyir, amma sən yaxşı hiss etməmisən.'],
+  ['A','45° Back Extension (hamstring/glute bias)','Posterior chain üçün alternativ; beldə hyperextension etmə.'] ]},
+ {g:'Glute',items:[
+  ['S','Bulgarian Split Squat','Glute + quad; unilateral və effektiv, amma yorucudur.'],
+  ['S','Hip Thrust','Glute üçün stabil və ölçülə bilən yük.'],
+  ['A+','Romanian Deadlift','Glute + hamstring; səndə yalnız rahatdırsa.'],
+  ['A','45° Back Extension — glute bias','Glute/posterior chain alternativi; beli hyperextend etmə.'] ]},
+ {g:'Baldır',items:[
+  ['S','Standing Calf Raise','Gastrocnemius üçün əsas seçim.'],
+  ['A+','Leg Press Calf Raise','Stabil və rahat overload.'],
+  ['A','Seated Calf Raise','Soleus üçün yaxşı əlavə.'] ]},
+ {g:'Ön qol / grip',items:[
+  ['A+','Hammer Curl','Brachioradialis və qol qalınlığı; ayrıca ön-qol günü tələb etmir.'],
+  ['A+','Reverse Curl','Brachioradialis/ekstensorlar üçün yaxşı seçim.'],
+  ['A','Farmer Carry','Grip + trap + ümumi yükdaşıma gücü.'],
+  ['A','Wrist Curl / Extension','Birbaşa ön qol işi; vaxt varsa əlavə.'] ]},
+ {g:'Qarın / core / qamət',items:[
+  ['S','Cable Crunch','Qarın hipertrofiyası üçün ən rahat overload seçimlərindən.'],
+  ['A+','Hanging Knee / Leg Raise','Qarın + pelvis nəzarəti; yellənmədən et.'],
+  ['A+','Pallof Press','Anti-rotation və gövdə sabitliyi.'],
+  ['A+','Dead Bug','Pelvis/core control; zalda yer yoxdursa Pallof seç.'],
+  ['A','Reverse Crunch','Posterior pelvic tilt öyrətmək üçün faydalı.'],
+  ['A','Bird Dog','Bel/scapula nəzarəti və dözümlülük.'],
+  ['A','Back Extension','Bel/posterior chain gücü; lordozu təkbaşına “düzəltmir”.'],
+  ['B','Plank','Core dözümlülüyü üçün yaxşı, amma qarın yağını azaltmır.'],
+  ['C','Vacuum','Yağ yandırmır; yalnız qarın nəzarətinə kiçik əlavə.'] ]}
+];
+
+const WEEKLY_SET_GUIDE=[
+ ['Sinə','6','10','12–14','3+2 set × 2 upper günü. Sənin əsas vizual prioritetin.'],
+ ['Yan çiyin','4','6','8–10','3 set × 2 upper günü.'],
+ ['Arxa çiyin / scapula','4','6–8','10','Face Pull + Reverse Pec Deck birlikdə.'],
+ ['Lat + əsas row','6','7','10–12','Pull-up 2 + Cable Row 3+2.'],
+ ['Biceps — direct','4','4','6–8','Pull/row əlavə dolayı yük verir.'],
+ ['Triceps — direct','4','4','6–8','Chest presslər əlavə dolayı yük verir.'],
+ ['Quadriceps','4','5','8–10','Leg Press 3 + Leg Extension 2.'],
+ ['Hamstring','3–4','3','6–8','Hazırda komfort məhdudiyyətinə görə konservativ. Ağrısız variant tapılsa 4–6 yaxşıdır.'],
+ ['Glute','4','~5 dolayı','8–10','Leg Press + hip hinge-dən gəlir; ayrıca hip thrust məcburi deyil.'],
+ ['Calf','4','0–4 optional','8','Prioritet deyil; vaxt varsa 2×2.'],
+ ['Abs / core','4','6','8–10','Hanging Raise 2+2 + Pallof 2.'],
+ ['Qamət dəstəyi','4','6–8','Face Pull/Reverse Pec Deck/row; “daha çox” həmişə “daha yaxşı” deyil.']
+];
+
+/* Variant groups: major compounds stable; arms use 6-week blocks where useful. */
+const VARIANT_GROUPS={
+ triceps:{label:'Triceps long-head block',block:true,blockWeeks:6,variants:['Overhead Cable Triceps Extension','Single-arm Overhead Cable Extension','Triceps Rope Pushdown','Triceps Machine']},
+ tricepsB:{label:'Triceps pressdown',block:false,variants:['Triceps Rope Pushdown','Triceps Bar Pushdown','Triceps Machine']},
+ biceps:{label:'Biceps primary block',block:true,blockWeeks:6,variants:['Incline Dumbbell Curl','Preacher Curl','Cable Curl','EZ-Bar Curl']},
+ bicepsB:{label:'Biceps / forearm',block:false,variants:['Hammer Curl','Cable Curl','EZ-Bar Curl']},
+ heavyPress:{label:'Heavy incline press',block:false,variants:['Incline Smith Press','Incline Machine Press — Heavy','Incline Barbell Press']},
+ volumePress:{label:'Volume incline press',block:false,variants:['Incline Machine Press — Volume','Incline Dumbbell Press — Volume']},
+ verticalPull:{label:'Şaquli dartma',block:false,variants:['Turnik (Pull-up — bodyweight)','Weighted Pull-up','Lat Pulldown','Close-grip Pulldown']},
+ row:{label:'Horizontal pull',block:false,variants:['Seated Cable Row','Chest-Supported Row','Seated Machine Row','Hammer Strength Row']},
+ hamstring:{label:'Hamstring movement',block:false,variants:['DB Romanian Deadlift','Romanian Deadlift','Seated Leg Curl','Lying Leg Curl','45° Back Extension (Hamstring/Glute)','Nordic Curl']},
+ coreMove:{label:'Core movement',block:false,variants:['Pallof Press','Dead Bug','Bird Dog','Front Plank','Reverse Crunch']},
+ rearDelt:{label:'Rear delt',block:false,variants:['Reverse Pec Deck','Cable Rear Delt Fly','Rear Delt Fly (Dumbbell)']}
+};
+function groupIdFor(name){const n=(name||'').toLowerCase();
+ if(/overhead cable triceps|single-arm overhead cable/.test(n))return'triceps';
+ if(/triceps rope|triceps bar|triceps machine/.test(n))return'tricepsB';
+ if(/incline dumbbell curl|preacher curl|cable curl|ez-bar curl/.test(n))return'biceps';
+ if(/hammer curl/.test(n))return'bicepsB';
+ if(/incline bench|incline barbell|incline smith|machine press — heavy/.test(n))return'heavyPress';
+ if(/machine press — volume|dumbbell press — volume/.test(n))return'volumePress';
+ if(/pulldown|turnik|pull-up/.test(n))return'verticalPull';
+ if(/romanian|leg curl|glute-ham|nordic|back extension \(hamstring/.test(n))return'hamstring';
+ if(/pallof|dead bug|bird dog|front plank|reverse crunch/.test(n))return'coreMove';
+ if(/reverse pec deck|rear delt fly/.test(n))return'rearDelt';
+ if(/seated cable row|chest-supported row|seated machine row|hammer strength row/.test(n))return'row';
+ return null;
+}
+function canonicalVariant(gid,name){const g=VARIANT_GROUPS[gid];if(!g)return name;const n=(name||'').toLowerCase();
+ for(const v of g.variants){if(v.toLowerCase()===n)return v;}
+ if(gid==='heavyPress'&&n.includes('incline bench'))return'Incline Barbell Press';
+ if(gid==='triceps'&&n.includes('overhead'))return'Overhead Cable Triceps Extension';
+ if(gid==='tricepsB'){if(n.includes('bar'))return'Triceps Bar Pushdown';if(n.includes('machine'))return'Triceps Machine';return'Triceps Rope Pushdown';}
+ if(gid==='biceps'){if(n.includes('preacher'))return'Preacher Curl';if(n.includes('cable'))return'Cable Curl';if(n.includes('ez'))return'EZ-Bar Curl';return'Incline Dumbbell Curl';}
+ if(gid==='bicepsB'){if(n.includes('cable'))return'Cable Curl';if(n.includes('ez'))return'EZ-Bar Curl';return'Hammer Curl';}
+ return g.variants[0];
+}
+
+/* ---------- STATE ---------- */
+let S=Store.load()||{version:APP_VERSION,name:'Movlud',active:'three',lastDay:{},weights:{},logs:{},rest:{},restPlan:{},exerciseNotes:{},lastSession:null,blocks:{},variantPrefs:{},extraBySession:{},customDays:{}};
+const LOADED_VERSION=+S.version||0;
+if(!S.lastDay)S.lastDay={};if(!S.weights)S.weights={};if(!S.logs)S.logs={};if(!S.rest)S.rest={};if(!S.restPlan)S.restPlan={};if(!S.exerciseNotes)S.exerciseNotes={};if(!S.meta)S.meta={};if(!S.blocks)S.blocks={};if(!S.variantPrefs)S.variantPrefs={};if(!S.extraBySession)S.extraBySession={};if(!S.customDays)S.customDays={};
+if(!PROGRAMS[S.active]||S.active==='core')S.active='three';
+if(LOADED_VERSION<6){
+ S.variantPrefs.verticalPull='Turnik (Pull-up — bodyweight)';
+ S.variantPrefs.heavyPress='Incline Smith Press';
+ S.variantPrefs.row='Seated Cable Row';
+ if(!S.variantPrefs.volumePress)S.variantPrefs.volumePress='Incline Machine Press — Volume';
+ if(!S.variantPrefs.hamstring||/romanian deadlift/i.test(S.variantPrefs.hamstring))S.variantPrefs.hamstring='DB Romanian Deadlift';
+ if(S.blocks.triceps&&/overhead triceps extension/i.test(S.blocks.triceps.variant||''))S.blocks.triceps={variant:'Overhead Cable Triceps Extension',startDate:isoDate(todayObj())};
+ if(!S.exerciseNotes['tri-overhead-cable'])S.exerciseNotes['tri-overhead-cable']='Dumbbell overhead extension biləkdə narahatlıq verirdi. Kabel/rope ilə biləyi neytral saxla.';
+}
+
+S.version=APP_VERSION;
+function persist(){S.version=APP_VERSION;S.meta.updatedAt=new Date().toISOString();Store.save(S);paintBackupStatus();}
+function paintBackupStatus(){const el=document.getElementById('backupStatus');if(!el)return;const t=Store.backupTime();el.textContent='Avtomatik lokal JSON backup aktivdir'+(t?' · '+new Date(t).toLocaleString('az-AZ'):'');}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+/* ---------- DATE ---------- */
+const AZ_MONTH=['Yanvar','Fevral','Mart','Aprel','May','İyun','İyul','Avqust','Sentyabr','Oktyabr','Noyabr','Dekabr'];
+const AZ_DAY=['Bazar','Bazar ertəsi','Çərşənbə axşamı','Çərşənbə','Cümə axşamı','Cümə','Şənbə'];
+function todayObj(){return new Date();}
+function fmtDate(d){return d.getDate()+' '+AZ_MONTH[d.getMonth()]+' '+d.getFullYear();}
+function fmtShort(d){return d.getDate()+' '+AZ_MONTH[d.getMonth()].slice(0,3);}
+function isoDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function fmtIso(iso){const p=iso.split('-');return (+p[2])+' '+AZ_MONTH[(+p[1])-1]+' '+p[0];}
+
+/* ---------- NAV ---------- */
+let curProg=null,curDayIdx=null,curDateIso=null,cameFrom='program';
+function show(id){['home','program','workout','rankings','sets'].forEach(v=>document.getElementById('view-'+v).classList.toggle('hide',v!==id));window.scrollTo(0,0);}
+function goHome(){stopRest();releaseWakeLock();S.cur=null;persist();document.getElementById('finishBtn').classList.remove('show');show('home');renderHome();}
+function backToProgram(){stopRest();releaseWakeLock();S.cur=null;persist();document.getElementById('finishBtn').classList.remove('show');if(cameFrom==='home'){show('home');renderHome();}else{show('program');openProgram(curProg);}}
+
+/* ---------- HOME ---------- */
+let calY,calM;
+function renderHome(){
+ const d=todayObj();
+ document.getElementById('userName').textContent=S.name;
+ document.getElementById('weekday').textContent=AZ_DAY[d.getDay()];
+ document.getElementById('today').textContent=fmtDate(d);
+ if(calY===undefined){calY=d.getFullYear();calM=d.getMonth();}
+ renderCalendar();renderCoachSummary();paintBackupStatus();
+ const list=document.getElementById('programList');list.innerHTML='';
+ ORDER.forEach(pid=>{const p=PROGRAMS[pid];const isCore=pid==='core';const isA=!isCore&&S.active===pid;
+  const card=document.createElement('div');card.className='pcard'+(isA?' active':'');
+  card.setAttribute('role','button');card.tabIndex=0;
+  card.onclick=()=>openProgram(pid);
+  card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openProgram(pid);}};
+  card.innerHTML=`<div class="pleft">
+     <div class="ptitle">${p.title}</div><div class="psub">${p.sub}</div>
+     ${(!isA&&!isCore)?`<span class="setactive" onclick="event.stopPropagation();setActive('${pid}')">Bu həftə aktiv et</span>`:''}</div>
+   ${isCore?'<span class="tag ghost">ƏLAVƏ</span>':(isA?'<span class="tag blue">AKTİV</span>':'<span class="tag ghost">'+p.days.length+' gün</span>')}
+   <span class="go">›</span>`;
+  list.appendChild(card);});
+}
+
+function tierCls(t){return t==='S'?'s':t==='A+'?'ap':t==='A'?'a':t==='B'?'b':'c';}
+function openRankings(){renderRankings();show('rankings');}
+function renderRankings(){const box=document.getElementById('rankingList');if(!box)return;box.innerHTML=TIER_GUIDE.map(g=>`<div class="tiergroup"><h3>${esc(g.g)}</h3>${g.items.map(x=>`<div class="tierrow"><div class="tierbadge ${tierCls(x[0])}">${esc(x[0])}</div><div><div class="tiername">${esc(x[1])}</div><div class="tiernote">${esc(x[2])}</div></div></div>`).join('')}</div>`).join('');}
+function openSetGuide(){renderSetGuide();show('sets');}
+function renderSetGuide(){const box=document.getElementById('setGuideTable');if(!box)return;box.innerHTML=`<table class="settable"><thead><tr><th>Əzələ</th><th>Min</th><th>Hədəf</th><th>Max</th><th>Qeyd</th></tr></thead><tbody>${WEEKLY_SET_GUIDE.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).join('')}</tbody></table>`;}
+
+function latestProgramIso(pid){let best='';Object.keys(S.logs).forEach(k=>{const a=k.split('|');if(a[0]===pid&&a[2]>best)best=a[2];});return best;}
+function setActive(pid){if(pid==='core')return;const prev=S.active;S.active=pid;if(pid==='twice'&&prev!=='twice'){const last=latestProgramIso('twice');if(last){const age=(todayObj()-parseIso(last))/86400000;if(age>21)delete S.lastDay.twice;}}persist();renderHome();toast('Aktiv: '+PROGRAMS[pid].title+(pid==='twice'?' · yeni 2 günlük həftə A-dan başlaya bilər':''));}
+function renderCoachSummary(){
+ const box=document.getElementById('coachSummary');if(!box)return;const p=PROGRAMS[S.active]||PROGRAMS.three;const li=(S.active in S.lastDay)?S.lastDay[S.active]:null;const ni=(li===null)?0:(li+1)%p.days.length;const next=p.days[ni];const now=Date.now(),weekAgo=now-7*86400000;let w=0,c=0;Object.keys(S.logs).forEach(k=>{const dt=new Date(k.split('|')[2]+'T12:00:00').getTime();if(dt>=weekAgo){if(k.startsWith('core|'))c++;else w++;}});const arm=['triceps','biceps'].map(g=>{const b=S.blocks[g],vg=VARIANT_GROUPS[g];if(!b||!vg)return'';return `${vg.label}: ${esc(b.variant)} · həftə ${Math.min(blockWeek(b),vg.blockWeeks)}/${vg.blockWeeks}`;}).filter(Boolean).join('<br>');
+ const rule=S.active==='twice'?'Bu həftə 2 dəfə gedirsənsə A→B et. 3 günlük data eyni hərəkət adları ilə paylaşılır.':'3 günlükdə günləri təqvim həftəsinə bağlama: 1→2→3 rolling davam et. Bir günü qaçırsansa növbəti girişdə növbəti günü et.';
+ box.innerHTML=`<div class="coachcard"><div class="ct">Müəllim paneli</div><div class="cb">Növbəti əsas məşq: <b>${esc(next.name)}</b><br>Son 7 gün: <b>${w} ağırlıq</b>${c?` + ${c} core`:''}.<br>${arm?arm+'<br>':''}${rule}<br><b>Set qaydası:</b> əsas prioritet press/leg press/row kimi hərəkətlər lazım olduqda 3 set; izolasiya və qol hərəkətlərində çox vaxt 2 keyfiyyətli set kifayətdir. İsinmə setləri həcm/progres hesabına daxil deyil.</div></div>`;
+}
+function editName(){const n=prompt('Adını yaz:',S.name);if(n&&n.trim()){S.name=n.trim();persist();renderHome();}}
+
+/* ---------- CALENDAR ---------- */
+function workoutDates(){const o={};Object.keys(S.logs).forEach(k=>{const dt=k.split('|')[2];if(dt)o[dt]=true;});return o;}
+function dateKinds(){const o={};Object.keys(S.logs).forEach(k=>{const pr=k.split('|')[0],dt=k.split('|')[2];if(!dt)return;const isCore=(pr==='core');
+  if(!o[dt])o[dt]=isCore?'core':'weight';
+  else if((o[dt]==='core'&&!isCore)||(o[dt]==='weight'&&isCore))o[dt]='both';});return o;}
+function changeMonth(n){calM+=n;if(calM<0){calM=11;calY--;}if(calM>11){calM=0;calY++;}document.getElementById('dayDetail').classList.remove('show');renderCalendar();}
+function renderCalendar(){
+ const kinds=dateKinds();const first=new Date(calY,calM,1);const off=(first.getDay()+6)%7;
+ const dim=new Date(calY,calM+1,0).getDate();const tIso=isoDate(todayObj());
+ let cells='';for(let i=0;i<off;i++)cells+='<div class="cal-cell empty"></div>';let cnt=0;
+ for(let dd=1;dd<=dim;dd++){const iso=calY+'-'+String(calM+1).padStart(2,'0')+'-'+String(dd).padStart(2,'0');
+  const k=kinds[iso];if(k)cnt++;let c='cal-cell';if(k)c+=' done '+k;if(iso===tIso)c+=' today';
+  cells+=`<div class="${c}" onclick="tapDay('${iso}')">${dd}</div>`;}
+ document.getElementById('calGrid').innerHTML=cells;
+ document.getElementById('calLabel').textContent=AZ_MONTH[calM]+' '+calY;
+ document.getElementById('calCount').textContent='Bu ay: '+cnt+' məşq';
+}
+function dayName(prog,id){const p=PROGRAMS[prog];if(!p)return '';const x=p.days.find(d=>d.id===id);return x?x.name:'';}
+function tapDay(iso){
+ const keys=Object.keys(S.logs).filter(k=>k.split('|')[2]===iso);
+ const box=document.getElementById('dayDetail');
+ if(!keys.length){
+  let e=`<div class="dd-date">${fmtIso(iso)}</div><div class="dd-prog">Bu gün məşq yoxdur</div>`;
+  e+=`<div style="font-size:12px;color:var(--muted);font-weight:600;margin:2px 0 8px">Bu tarixə məşq əlavə et:</div>`;
+  ORDER.forEach(pid=>{e+=`<div class="dd-ex" style="cursor:pointer" onclick="chooseDayForDate('${pid}','${iso}')"><span>${PROGRAMS[pid].title}</span><b>seç ›</b></div>`;});
+  e+=`<div class="dd-close" onclick="document.getElementById('dayDetail').classList.remove('show')">bağla ✕</div>`;
+  box.innerHTML=e;box.classList.add('show');box.scrollIntoView({behavior:'smooth',block:'nearest'});return;}
+ let h=`<div class="dd-date">${fmtIso(iso)}</div>`;
+ keys.forEach(k=>{const pr=k.split('|')[0],id=k.split('|')[1];
+  h+=`<div class="dd-prog">${PROGRAMS[pr]?PROGRAMS[pr].title:pr} · ${dayName(pr,id)}</div>`;
+  const log=S.logs[k];Object.keys(log).forEach(n=>{const ss=log[n].map(s=>`${setType(s)==='warmup'?'İ:':'İş:'}`+((s.w&&+s.w!==0)?`${s.w}kg×${s.r}`:`${s.r}`)).join(', ');
+   h+=`<div class="dd-ex"><span>${n}</span><b>${ss}</b></div>`;});
+  h+=`<div class="dd-actions"><button onclick="editDay('${k}')">✎ Redaktə et</button><button class="del" onclick="deleteDay('${k}')">🗑 Sil</button></div>`;});
+ h+=`<div class="dd-close" onclick="document.getElementById('dayDetail').classList.remove('show')">bağla ✕</div>`;
+ box.innerHTML=h;box.classList.add('show');box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+/* ---------- PROGRAM ---------- */
+function dayCustomKey(pid,idx){const p=PROGRAMS[pid],d=p&&p.days[idx];return d?pid+'|'+d.id:null;}
+function dayCustomization(pid,idx){const k=dayCustomKey(pid,idx);if(!k)return{removed:[],added:[]};if(!S.customDays[k])S.customDays[k]={removed:[],added:[]};if(!S.customDays[k].removed)S.customDays[k].removed=[];if(!S.customDays[k].added)S.customDays[k].added=[];return S.customDays[k];}
+function tierForName(name){for(const g of TIER_GUIDE){for(const it of g.items){if(sameExerciseLoose(it[1],name))return it[0];}}return null;}
+function sameExerciseLoose(a,b){const x=String(a||'').toLowerCase().replace(/\([^)]*\)/g,'').replace(/—.*$/,'').trim(),y=String(b||'').toLowerCase().replace(/\([^)]*\)/g,'').replace(/—.*$/,'').trim();return x===y||x.includes(y)||y.includes(x);}
+function presetFor(name){const n=(name||'').toLowerCase();let ex={n:name,s:'2×10–15',w:null,tier:tierForName(name)||null,_custom:true,_id:'custom:'+Date.now()+'-'+Math.random().toString(36).slice(2,7)};
+ if(/pull-up|turnik/.test(n)){ex={...ex,s:'2×6–12',bw:true,gid:'verticalPull'};}
+ else if(/incline smith/.test(n)){ex={...ex,s:'3×6–10',gid:'heavyPress'};}
+ else if(/incline machine press/.test(n)){ex={...ex,s:'3×8–12',gid:'volumePress'};}
+ else if(/incline dumbbell press/.test(n)){ex={...ex,s:'3×8–12',gid:'volumePress'};}
+ else if(/seated machine chest press|converging chest/.test(n)){ex={...ex,s:'2×8–15'};}
+ else if(/^pec deck/.test(n)&&!n.includes('reverse')){ex={...ex,s:'2×10–15'};}
+ else if(/seated cable row/.test(n)){ex={...ex,s:'2×8–15',gid:'row'};}
+ else if(/reverse pec deck|rear delt/.test(n)){ex={...ex,s:'2×12–20',gid:'rearDelt'};}
+ else if(/face pull/.test(n)){ex={...ex,s:'2×15–20',support:true};}
+ else if(/lateral raise/.test(n)){ex={...ex,s:'2×12–20'};}
+ else if(/overhead cable triceps/.test(n)){ex={...ex,s:'2×10–15',gid:'triceps'};}
+ else if(/triceps rope|triceps bar|triceps machine/.test(n)){ex={...ex,s:'2×10–15',gid:'tricepsB'};}
+ else if(/incline dumbbell curl|preacher curl|cable curl|ez-bar curl/.test(n)){ex={...ex,s:'2×8–15',gid:'biceps'};}
+ else if(/hammer curl/.test(n)){ex={...ex,s:'2×8–15',gid:'bicepsB'};}
+ else if(/leg press/.test(n)){ex={...ex,s:'3×10–15'};}
+ else if(/leg extension/.test(n)){ex={...ex,s:'2×10–15'};}
+ else if(/romanian deadlift|leg curl|nordic|hamstring/.test(n)){ex={...ex,s:'2×8–12',gid:'hamstring'};}
+ else if(/pallof|dead bug|bird dog|front plank|reverse crunch/.test(n)){ex={...ex,s:'2×10–15',gid:'coreMove',support:true};}
+ else if(/hanging knee|leg raise/.test(n)){ex={...ex,s:'2×8–15',bw:true,support:true};}
+ return ex;}
+function getEffectiveDay(pid,idx){const p=PROGRAMS[pid],base=p.days[idx],c=dayCustomization(pid,idx);const kept=base.ex.map((e,i)=>({...e,_id:'base:'+i,_base:true})).filter(e=>!c.removed.includes(e._id));const added=(c.added||[]).map(e=>({...e,_custom:true}));return{...base,ex:[...kept,...added]};}
+function removeProgramDefault(si){const slot=curSlots[si];if(!slot||slot.kind!=='prog')return;const ex=slot.ex,name=slotName(si),c=dayCustomization(curProg,curDayIdx);if(!confirm('Bu hərəkət bu günün default siyahısından silinsin? Tarixçə silinməyəcək.'))return;if(ex._custom){c.added=(c.added||[]).filter(x=>x._id!==ex._id);}else if(!c.removed.includes(ex._id))c.removed.push(ex._id);delete sessionData[name];sessionExtras.delete(name);S.extraBySession[sessionKey]=[...sessionExtras];variantMap=initVariantMap(curDay(),{});openMap={};persist();renderExercises(curDay());toast('Defaultdan silindi');}
+function makeExtraDefault(si){const slot=curSlots[si];if(!slot||slot.kind!=='extra')return;const name=slot.name,c=dayCustomization(curProg,curDayIdx);if((c.added||[]).some(x=>sameExerciseLoose(x.n,name)))return toast('Artıq defaultdur');c.added.push(presetFor(name));sessionExtras.delete(name);S.extraBySession[sessionKey]=[...sessionExtras];variantMap=initVariantMap(curDay(),{});openMap={};persist();renderExercises(curDay());toast('Bu gün üçün default edildi');}
+function restoreBaseDefault(id){const c=dayCustomization(curProg,curDayIdx);c.removed=c.removed.filter(x=>x!==id);variantMap=initVariantMap(curDay(),{});persist();renderExercises(curDay());toast('Default geri qaytarıldı');}
+function renderRestoreBox(){const c=dayCustomization(curProg,curDayIdx),base=PROGRAMS[curProg].days[curDayIdx];if(!c.removed.length)return'';const buttons=c.removed.map(id=>{const i=+id.split(':')[1],e=base.ex[i];return e?`<button onclick="restoreBaseDefault('${id}')">↶ ${esc(e.n)}</button>`:'';}).join('');return buttons?`<div class="restorebox"><div class="rtit">Silinmiş default hərəkətlər</div>${buttons}</div>`:'';}
+function openProgram(pid){
+ curProg=pid;const p=PROGRAMS[pid];document.getElementById('progTitle').textContent=p.title;
+ const lastIdx=(pid in S.lastDay)?S.lastDay[pid]:null;
+ const nextIdx=(lastIdx===null)?0:(lastIdx+1)%p.days.length;
+ const list=document.getElementById('dayList');list.innerHTML='';
+ p.days.forEach((day,i)=>{const eff=getEffectiveDay(pid,i);let cls='day',tag='';
+  if(i===lastIdx){cls+=' last';tag='<span class="statetag blue">SONUNCU</span>';}
+  else if(i===nextIdx){cls+=' next';tag='<span class="statetag green">NÖVBƏTİ</span>';}
+  const el=document.createElement('div');el.className=cls;el.onclick=()=>openWorkout(pid,i);
+  el.innerHTML=`<div><div class="dname">${day.name}</div><div class="dmeta">${eff.ex.length} hərəkət · klik et və işlə</div></div>${tag||'<span class="go">›</span>'}`;
+  list.appendChild(el);});
+ show('program');
+}
+
+/* ---------- PROGRESSIVE OVERLOAD / COACH ---------- */
+function setType(s){return (s&&s.type)==='warmup'?'warmup':'work';}
+function isWorkSet(s){return setType(s)==='work';}
+function exerciseKey(name){let n=(name||'').toLowerCase().trim();
+ n=n.replace(/\(pause[^)]*\)/g,'').replace(/\s+/g,' ');
+ if(/incline (bench|barbell)/.test(n))return'incline-barbell';
+ if(/incline smith/.test(n))return'incline-smith';
+ if(/incline machine press/.test(n))return'incline-machine';
+ if(/incline dumbbell press/.test(n))return'incline-db';
+ if(/flat machine press|seated machine chest press/.test(n))return'seated-machine-chest';
+ if(/lat pulldown/.test(n))return'lat-pulldown';
+ if(/weighted pull-up/.test(n))return'weighted-pullup';
+ if(/turnik|pull-up/.test(n))return'pullup';
+ if(/close-grip pulldown/.test(n))return'close-pulldown';
+ if(/lateral raise/.test(n))return'lateral-raise';
+ if(/pec deck/.test(n)&&!n.includes('reverse'))return'pec-deck';
+ if(/reverse pec deck/.test(n))return'reverse-pec-deck';
+ if(/seated machine row/.test(n))return'seated-machine-row';
+ if(/seated cable row|cable row/.test(n))return'seated-cable-row';
+ if(/chest-supported row/.test(n))return'chest-supported-row';
+ if(/hammer strength row/.test(n))return'hammer-row';
+ if(/leg press/.test(n))return'leg-press';
+ if(/leg extension/.test(n))return'leg-extension';
+ if(/romanian deadlift/.test(n)&&n.includes('db'))return'db-rdl';
+ if(/romanian deadlift/.test(n))return'rdl';
+ if(/seated leg curl/.test(n))return'seated-leg-curl';
+ if(/lying leg curl/.test(n))return'lying-leg-curl';
+ if(/back extension/.test(n)&&n.includes('hamstring'))return'ham-backext';
+ if(/back extension/.test(n))return'back-extension-support';
+ if(/face pull/.test(n))return'face-pull';
+ if(/pallof/.test(n))return'pallof';
+ if(/bird dog/.test(n))return'bird-dog';
+ if(/dead bug/.test(n))return'dead-bug';
+ if(/reverse crunch/.test(n))return'reverse-crunch';
+ if(/front plank|^plank/.test(n))return'plank';
+ if(/single-arm overhead cable/.test(n))return'tri-overhead-cable-single';if(/overhead cable triceps/.test(n))return'tri-overhead-cable';if(/triceps rope/.test(n))return'tri-rope';if(/triceps bar/.test(n))return'tri-bar';if(/overhead triceps/.test(n))return'tri-overhead-db';if(/triceps machine/.test(n))return'tri-machine';if(/^dips$/.test(n))return'tri-dips';
+ if(/incline dumbbell curl/.test(n))return'bi-incline-db';if(/preacher curl/.test(n))return'bi-preacher';if(/ez-bar curl/.test(n))return'bi-ez';if(/cable curl/.test(n))return'bi-cable';if(/dumbbell curl/.test(n))return'bi-db';if(/hammer curl/.test(n))return'bi-hammer';
+ return n.replace(/[^a-z0-9əöüğışç]+/g,'-');
+}
+function sameExercise(a,b){return exerciseKey(a)===exerciseKey(b);}
+function lastPerf(exName){let best=null,bd='',bk='',bn='';Object.keys(S.logs).forEach(k=>{if(k===sessionKey)return;const dt=k.split('|')[2],log=S.logs[k];Object.keys(log).forEach(n=>{if(!sameExercise(n,exName))return;const work=(log[n]||[]).filter(isWorkSet);if(work.length&&(dt>bd||(dt===bd&&k>bk))){bd=dt;bk=k;bn=n;best=work;}});});return best?{sets:best,date:bd,name:bn}:null;}
+function perfHistory(exName,limit=6){const out=[];Object.keys(S.logs).sort().forEach(k=>{if(k===sessionKey)return;const dt=k.split('|')[2],log=S.logs[k];Object.keys(log).forEach(n=>{if(!sameExercise(n,exName))return;const work=(log[n]||[]).filter(isWorkSet).filter(s=>(+s.r||0)>0);if(!work.length)return;const weighted=work.filter(s=>(+s.w||0)>0);if(weighted.length){const W=Math.max(...weighted.map(s=>+s.w));const reps=weighted.filter(s=>+s.w===W).map(s=>+s.r);out.push({date:dt,text:`${W}kg×${Math.max(...reps)}`});}else out.push({date:dt,text:`${Math.max(...work.map(s=>+s.r))} təkr`});});});return out.slice(-limit);}
+function lastVariantUse(gid){let hit=null,bd='',bk='';Object.keys(S.logs).forEach(k=>{if(k===sessionKey)return;const dt=k.split('|')[2],log=S.logs[k];Object.keys(log).forEach(n=>{if(groupIdFor(n)!==gid)return;if(dt>bd||(dt===bd&&k>=bk)){bd=dt;bk=k;hit={name:canonicalVariant(gid,n),date:dt};}});});return hit;}
+function ensureBlock(gid,baseName){const g=VARIANT_GROUPS[gid];if(!g||!g.block)return null;if(!S.blocks[gid]){const last=lastVariantUse(gid);S.blocks[gid]={variant:last?last.name:canonicalVariant(gid,baseName),startDate:isoDate(todayObj())};persist();}return S.blocks[gid];}
+function blockWeek(block){if(!block||!block.startDate)return 1;const d1=parseIso(block.startDate),d2=todayObj();return Math.max(1,Math.floor((d2-d1)/604800000)+1);}
+function recommendedVariant(ex){const gid=ex.gid;if(!gid||!VARIANT_GROUPS[gid])return ex.n;const g=VARIANT_GROUPS[gid];if(g.block){const b=ensureBlock(gid,ex.n);return b.variant;}return S.variantPrefs[gid]||canonicalVariant(gid,ex.n);}
+function variantCoach(ex,current,si){const gid=ex.gid,g=VARIANT_GROUPS[gid];if(!g)return'';if(g.block){const b=ensureBlock(gid,ex.n),wk=blockWeek(b),expired=wk>g.blockWeeks;let txt=`Cari blok: ${b.variant} · həftə ${Math.min(wk,g.blockWeeks)}/${g.blockWeeks}. `;txt+=expired?'Blok tamamlanıb. İndi variantı dəyişmək məntiqlidir.':'Progresi ölçmək üçün blok bitənə qədər eyni variantı saxla.';return txt+(expired?` <button class="blockbtn" onclick="event.stopPropagation();startNextBlock('${gid}',${si})">Yeni bloka keç</button>`:'');}return`Bu variant sabit saxlanılır: ${current}. Ölçülə bilən progres üçün yalnız rahatlıq/avadanlıq problemi olanda dəyiş.`;}
+function initVariantMap(day,saved={}){const map={...saved};day.ex.forEach((ex,i)=>{if(!ex.gid)return;if(map[i])return;const keys=Object.keys(sessionData);const found=keys.find(n=>groupIdFor(n)===ex.gid);if(found){const chosen=canonicalVariant(ex.gid,found);if(chosen!==found&&!sessionData[chosen]){sessionData[chosen]=sessionData[found];delete sessionData[found];}map[i]=chosen;}else map[i]=recommendedVariant(ex);});return map;}
+function repRange(scheme){const m=(scheme||'').match(/(\d+)\s*[–\-]\s*(\d+)/);if(m)return[+m[1],+m[2]];const m2=(scheme||'').match(/×\s*(\d+)/);if(m2)return[+m2[1],+m2[1]];return[8,12];}
+function targetSetCount(scheme){const m=(scheme||'').match(/(\d+)(?:\s*[–\-]\s*(\d+))?\s*×/);if(!m)return 2;return +(m[2]||m[1]);}
+function incFor(name,W){const n=(name||'').toLowerCase();if(/lateral|raise/.test(n))return W<=10?1:2;if(/curl|pushdown|overhead|face pull|pallof|cable/.test(n))return 2.5;if(/leg press/.test(n))return W>=80?10:5;if(/machine|pec deck|pulldown|row|press/.test(n))return 5;return W<=30?2.5:5;}
+function suggestProg(exName,seed,scheme,bw,unit){
+ const lp=lastPerf(exName),rng=repRange(scheme),lo=rng[0],hi=rng[1],target=targetSetCount(scheme);
+ if(bw){const u=(unit==='san')?' san':' təkrar';if(!lp)return{text:`İlk dəfə — ${target} iş seti, formaya fokuslan.`,weight:0};
+  const reps=lp.sets.map(s=>+s.r||0).filter(Boolean),count=reps.length,total=reps.reduce((a,b)=>a+b,0),minR=Math.min(...reps),maxR=Math.max(...reps),setNote=count!==target?` Bu gün proqram ${target} iş setidir (keçən ${count}); set sayı dəyişirsə xam həcm birbaşa müqayisə olunmur.`:'';
+  if(/stretch \/ mobility/.test((exName||'').toLowerCase()))return{text:`Keçən: ${count} qeyd · ${maxR}${u}. Məqsəd progres deyil; 3–5 dəqiqə rahat mobility/stretch tamamla.`,weight:0};
+  if(/pull-up|turnik/.test((exName||'').toLowerCase())){
+   if(count>=Math.min(target,2)&&minR>=hi)return{text:`Keçən məşq: ${count} iş seti — ${reps.join('/')} təkrar · cəmi ${total}.${setNote} Bütün əsas setlər ${hi}+ oldu. Forma təmizdirsə Weighted Pull-up-a +2.5 kg ilə ${lo}–${lo+1} təkrardan keçə bilərsən.`,weight:0};
+   return{text:`Keçən məşq: ${count} iş seti — ${reps.join('/')} təkrar · cəmi ${total}.${setNote} Bədən çəkisi ilə davam et; bu dəfə ${target} setdə cəmi ${total+1}–${total+2} təkrarı hədəflə.`,weight:0};
+  }
+  return{text:`Keçən məşq: ${count} iş seti — ${reps.join('/')} ${u.trim()} · cəmi ${total}.${setNote} Bu dəfə ${target} setdə keyfiyyətli formada cəmi ${total+(unit==='san'?5:1)}+ hədəflə.`,weight:0};
+ }
+ if(!lp)return{text:(seed!=null?`İlk dəfə — ${target} iş seti üçün başlanğıc təklif: ${seed} kg`:`İlk dəfə — ${target} iş seti, yüngül çəki ilə texnikanı qur.`),weight:seed};
+ const valid=lp.sets.filter(s=>(+s.w||0)>0&&(+s.r||0)>0);if(!valid.length)return{text:'Keçən iş seti natamamdır.',weight:seed};
+ const count=valid.length,vol=Math.round(valid.reduce((a,s)=>a+(+s.w||0)*(+s.r||0),0));
+ const desc=valid.map(s=>`${+s.w}kg×${+s.r}`).join(' · '),weights=[...new Set(valid.map(s=>+s.w))];
+ const setNote=count!==target?` Bu gün proqram ${target} iş setidir (keçən ${count}); buna görə ümumi həcm aşağı/yuxarı çıxsa, bunu təkbaşına progres/geriləmə sayma.`:'';
+ let recW=+valid[valid.length-1].w||seed||0,rec='';
+ if(weights.length===1){const W=weights[0],reps=valid.map(s=>+s.r),minR=Math.min(...reps),totalR=reps.reduce((a,b)=>a+b,0);recW=W;
+  const stackMax=/seated machine chest press/.test((exName||'').toLowerCase())&&W>=85;
+  if(stackMax&&count>=target&&minR>=15){recW=W;if(minR>=18)rec=`Bu aparatda stack maksimumu 85kg-dır. 85kg ilə hər iki set 18–20 təmiz təkrara çatıbsa artıq plate-loaded chest press, flat/slight-incline Smith və ya Flat DB Press-ə keçmək daha məntiqlidir.`;else rec=`Stack maksimumu 85kg-dır. Çəkini artıra bilmədiyin üçün 85kg-da ${target} seti 15–20 təkrar aralığında progres etdir; sonra hərəkəti dəyiş.`;}
+  else if(count>=target&&minR>=hi){recW=+(W+incFor(exName,W)).toFixed(1);rec=`${target} əsas setin hamısı ${hi}+ oldu → ${recW}kg ilə ${target} iş seti, ${lo}–${lo+1} təkrar hədəflə.`;}
+  else{const nextTotal=totalR+1;const targetVol=Math.round(W*nextTotal);rec=`Çəki qalsın (${W}kg). ${target} iş seti et; əvvəlki ${totalR} ümumi təkrarı ən az ${nextTotal}-ə qaldırmağa çalış (eyni çəkidə təxmini ${targetVol.toLocaleString('az')} kg+ həcm).`;}
+ }else{
+  const candidates=valid.filter(s=>(+s.r||0)>=lo),base=candidates.length?candidates.sort((a,b)=>(+b.w)-(+a.w))[0]:valid.slice().sort((a,b)=>(+b.r)-(+a.r))[0];recW=+base.w||seed||0;
+  rec=`Keçən dəfə iş setlərində çəkilər qarışıq olub. Bu dəfə ${target} iş setini mümkün qədər ${recW}kg ilə et; hədəf ${lo}–${hi} təkrar. Sonra həm reps, həm də həcmi aydın müqayisə etmək olacaq.`;
+ }
+ return{text:`Keçən məşq: ${count} iş seti — ${desc}. Ümumi həcm: ${vol.toLocaleString('az')} kg.${setNote} ${rec}`,weight:recW};
+}
+function exerciseWhy(name){const n=(name||'').toLowerCase();
+ if(/back extension/.test(n))return'Bel və posterior-chain dözümlülüyü üçün dəstək hərəkətidir. Onurğanı həddən artıq arxaya bükmə; bədəni düz xəttə gətir və RIR 3 civarında saxla. Bu, lordozu “müalicə edən” tək hərəkət deyil.';
+ if(/hanging knee|leg raise/.test(n))return'Qarın və çanaq nəzarəti üçündür. Ayaqları sadəcə yellətmə; yuxarıda çanağı yüngül içəri bükərək qarını sıx. Bu da lordoz üçün təkbaşına düzəldici hərəkət deyil.';
+ if(/stretch \/ mobility/.test(n))return'Məşqin sonunda 3–5 dəqiqə rahat mobility/stretch üçündür. Ağrıya girmədən sinə/ön çiyin, hip-flexor və thoracic mobility-yə fokuslan.';
+ if(/lateral raise/.test(n))return'Orta deltoidi böyüdür və çiyini vizual olaraq enliləşdirir. Vaxt və bərpa üçün 2 keyfiyyətli iş seti saxlanır.';
+ if(/face pull/.test(n))return'Arxa çiyin, xarici rotatorlar və skapula ətrafı əzələlər üçün dəstəkdir. 15–20 təkrar, orta/yüngül çəki və nəzarətli forma burada ağır çəkidən daha vacibdir.';
+ if(/reverse pec deck|rear delt fly/.test(n))return'Arxa deltoidi birbaşa işləyir. Face Pull ilə birlikdə çiyin arxası və skapular balansı dəstəkləyir.';
+ if(/row/.test(n))return'Üfüqi dartış middle-back/rhomboid/lat və skapula nəzarətini gücləndirir. Qamət üçün ağırlaşdırmaqdan çox tam nəzarətli 10–15 təkrar və progres vacibdir.';
+ if(/pull-up|turnik/.test(n))return'Şaquli dartışdır. Bədən çəkisi ilə 2 keyfiyyətli setdə 10–12 təkrara çatdıqdan sonra əlavə çəkiyə keçmək məntiqlidir.';
+ if(/pulldown/.test(n))return'Lat və üst kürək üçün şaquli dartışdır. Oturacaq nahiyəsində narahatlıq verirsə, ağrıya baxmayaraq məcbur etmək əvəzinə pull-up kimi rahat variant seç.';
+ if(/incline/.test(n))return'Üst sinə prioritetidir. Üst sinə doluluğunu artırmağa kömək edir, amma sinənin sümük/əzələ yapışma formasını dəyişmir.';
+ if(/^pec deck/.test(n))return'Sinəyə adduksiya və əlavə hipertrofiya stimulu verir. “İç sinə” ayrıca əzələ deyil; sinə xətti ümumi pec inkişafı, yağ faizi və anatomiyadan asılıdır.';
+ if(/db romanian/.test(n))return'Budun arxa hissəsi və glute üçündür. Səndə barbell RDL/büzdüm narahatlığı tarixçəsi olduğuna görə yalnız ağrısız və rahat hiss edilirsə saxla; ağrı olarsa variantı dəyiş.';
+ if(/hamstring|romanian|leg curl|nordic|glute-ham/.test(n))return'Budun arxa hissəsini işləyir və yalnız leg press ilə yaranan ön-bud dominantlığını balanslayır.';
+ if(/pallof|dead bug|bird dog|plank/.test(n))return'Core sabitliyi üçündür; məqsəd beli çox bükmək yox, gövdəni müqavimətə qarşı stabil saxlamaqdır.';
+ if(/overhead cable triceps|single-arm overhead cable/.test(n))return'Triceps long head-i uzun vəziyyətdə yükləyir. Dumbbell versiyası səndə biləyə narahatlıq verdiyi üçün kabel variantı seçilib; biləyi neytral saxla.';
+ if(/triceps/.test(n)||/dips/.test(n))return'Qol həcminin böyük hissəsinə triceps töhfə verir. 2 keyfiyyətli set vaxt/bərpa balansı üçün kifayətdir.';
+ if(/incline dumbbell curl/.test(n))return'Biceps-i uzanmış mövqedə yükləyən güclü seçimdir. 2 direct set + həftəlik pull/row yükü sənin vaxt limitində kifayətdir.';
+ if(/curl/.test(n))return'Biceps üçün stabil progres vacibdir. Hammer Curl bicepslə yanaşı brachioradialis/ön qol qalınlığına da kömək edir.';
+ return'Bu hərəkət proqramdakı əzələ balansı, qamət dəstəyi və ölçülə bilən progres məqsədinə xidmət edir.';
+}
+/* ---------- WORKOUT ---------- */
+let sessionKey=null,sessionData={},openMap={},_ac=null,variantMap={},curSlots=[],sessionExtras=new Set();
+function ensureAudio(){try{_ac=_ac||new (window.AudioContext||window.webkitAudioContext)();if(_ac.state==='suspended')_ac.resume();}catch(e){}}
+function saveDraft(){const clean={};Object.keys(sessionData).forEach(n=>{const arr=sessionData[n].filter(s=>s.w!==''&&s.w!=null&&s.r!==''&&s.r!=null);if(arr.length)clean[n]=arr;});if(Object.keys(clean).length){S.logs[sessionKey]=clean;Object.keys(clean).forEach(n=>{const work=clean[n].filter(isWorkSet);if(work.length)S.weights[exerciseKey(n)]=+work[work.length-1].w;});}else delete S.logs[sessionKey];S.extraBySession[sessionKey]=[...sessionExtras];recomputeLast();persist();}
+let wakeLock=null;async function requestWakeLock(){try{if('wakeLock' in navigator&&!document.hidden){wakeLock=await navigator.wakeLock.request('screen');}}catch(e){}}function releaseWakeLock(){try{if(wakeLock){wakeLock.release();wakeLock=null;}}catch(e){}}
+function openWorkout(pid,idx){curProg=pid;curDayIdx=idx;cameFrom='program';openMap={};const p=PROGRAMS[pid],day=getEffectiveDay(pid,idx),d=todayObj();curDateIso=isoDate(d);sessionKey=pid+'|'+day.id+'|'+curDateIso;sessionData=S.logs[sessionKey]?JSON.parse(JSON.stringify(S.logs[sessionKey])):{};sessionExtras=new Set(S.extraBySession[sessionKey]||[]);variantMap=initVariantMap(day,{});S.cur={prog:pid,dayIdx:idx,dateIso:curDateIso,restEndTs:0,restEx:null,restPlanned:0,variantMap:{...variantMap}};persist();requestWakeLock();document.getElementById('wkTitleTop').textContent=p.title;document.getElementById('wkDayName').textContent=day.name;document.getElementById('wkProgName').textContent=p.title;document.getElementById('wkDate').textContent=fmtShort(d)+' '+d.getFullYear();renderPreviousExtrasNotice();renderExercises(day);document.getElementById('finishBtn').classList.add('show');show('workout');}
+function repsOptions(sel,unit){const vals=(unit==='san')?[10,15,20,25,30,35,40,45,50,60,90,120,180,240,300]:[3,4,5,6,7,8,9,10,11,12,13,14,15,16,18,20,25,30];let o=`<option value="">${unit==='san'?'san':'təkr'}</option>`;vals.forEach(r=>o+=`<option value="${r}" ${(+sel===r)?'selected':''}>${r}</option>`);return o;}
+function rirOptions(sel){let o='<option value="">RIR</option>';[0,1,2,3,4,5].forEach(r=>o+=`<option value="${r}" ${String(sel)===String(r)?'selected':''}>${r}</option>`);return o;}
+function defaultRest(exName,scheme){const n=(exName||'').toLowerCase();if(/stretch|wall slide|dead bug|bird dog|plank|bridge|face pull|rear delt/.test(n))return 60;if(/5[–-]7|leg press|bench|barbell|pulldown|row|romanian|machine chest/.test((scheme||'')+' '+n))return 120;return 90;}
+function getRestPlan(name,ex){return +(S.restPlan[exerciseKey(name)]||S.restPlan[name]||defaultRest(name,ex.s));}function setRestPlan(name,v){S.restPlan[exerciseKey(name)]=+v;persist();}function setRestPlanBySlot(si,v){setRestPlan(slotName(si),v);}function saveExerciseNote(name,v){S.exerciseNotes[exerciseKey(name)]=v;persist();}function saveExerciseNoteBySlot(si,v){saveExerciseNote(slotName(si),v);}
+function getAltsForSlot(si){const slot=curSlots[si];if(!slot||slot.kind!=='prog'||!slot.ex.gid)return null;return VARIANT_GROUPS[slot.ex.gid]?.variants||null;}
+function effName(idx){const ex=curDay().ex[idx];return variantMap[idx]||ex.n;}function buildSlots(day){const slots=day.ex.map((ex,i)=>({kind:'prog',ex,idx:i}));const used=new Set(day.ex.map((ex,i)=>effName(i)));Object.keys(sessionData).forEach(n=>{if(!used.has(n))slots.push({kind:'extra',name:n});});return slots;}function slotName(si){const s=curSlots[si];return s.kind==='prog'?effName(s.idx):s.name;}function slotEx(si){const s=curSlots[si];if(s.kind!=='prog')return{bw:false,unit:null,w:null,s:'əlavə hərəkət'};const name=effName(s.idx),ex={...s.ex};if(/turnik|pull-up/.test((name||'').toLowerCase())&&!/weighted/.test((name||'').toLowerCase())){ex.bw=true;ex.w=null;}else if(ex.gid==='verticalPull'){ex.bw=false;}return ex;}
+function renderExercises(day){
+ const list=document.getElementById('exList');list.innerHTML='';curSlots=buildSlots(day);
+ curSlots.forEach((slot,si)=>{
+  const isProg=slot.kind==='prog',ex=isProg?slotEx(si):{n:slot.name,s:'əlavə hərəkət',bw:false,unit:null,w:null,tier:tierForName(slot.name)},name=isProg?effName(slot.idx):slot.name,sets=sessionData[name]||[],sg=suggestProg(name,ex.w,ex.s,ex.bw,ex.unit);
+  let vol=0,workCount=0,warmCount=0;sets.forEach(s=>{if(isWorkSet(s))vol+=(+s.w||0)*(+s.r||0);});
+  const card=document.createElement('div');card.className='ex'+(openMap[si]?' open':'');card.id='ex'+si;const repCap=(ex.unit==='san')?'saniyə':'təkrar';let rows='';
+  sets.forEach((s,j)=>{const warm=setType(s)==='warmup';if(warm)warmCount++;else workCount++;const lbl=warm?`<span class="setbadge warm">İ${warmCount}</span>`:`<span class="setbadge">${workCount}</span>`;const repField=`<div class="field"><span class="cap">${repCap}</span><select onchange="updSet(${si},${j},'r',this.value)">${repsOptions(s.r,ex.unit)}</select></div>`;const rirField=`<div class="field rirfield"><span class="cap">RIR</span><select onchange="updSet(${si},${j},'rir',this.value)">${rirOptions(s.rir)}</select></div>`;const actions=`<div class="setactions"><button class="donebtn ${s.done?'on':''}" onclick="toggleDone(${si},${j})">✓</button><button class="delset" onclick="delSet(${si},${j})">×</button></div>`;if(ex.bw)rows+=`<div class="setrow bw ${warm?'warmup':''} ${s.done?'done':''}"><div class="setno">${lbl}</div>${repField}${rirField}${actions}</div>`;else rows+=`<div class="setrow ${warm?'warmup':''} ${s.done?'done':''}"><div class="setno">${lbl}</div><div class="field"><span class="cap">kg</span><input type="number" inputmode="decimal" value="${s.w??''}" placeholder="${sg.weight??'kg'}" onchange="updSet(${si},${j},'w',this.value)"></div>${repField}${rirField}${actions}</div>`;});
+  let variantSel='';if(isProg&&ex.gid){const alts=getAltsForSlot(si),g=VARIANT_GROUPS[ex.gid];if(alts){variantSel=`<div class="variantwrap">${esc(g.label)}: <select class="variant" onchange="changeVariant(${si},this.value)">`+alts.map(o=>`<option value="${o}" ${o===name?'selected':''}>${o}</option>`).join('')+`</select></div><div class="coachhint">🧭 ${variantCoach(ex,name,si)}</div>`;}}
+  const foot=ex.bw?`<span>${workCount} iş + ${warmCount} isinmə</span><span>${sets.length} set</span>`:`<span>İş həcmi: <b>${vol.toLocaleString('az')} kg</b></span><span>${workCount} iş + ${warmCount} isinmə</span>`;
+  const tier=ex.tier||tierForName(name);const tierTag=tier?`<span class="tierchip">${esc(tier)}</span>`:'';
+  const defaultCtl=isProg?`<div class="defaultactions"><button class="remove" onclick="removeProgramDefault(${si})">Defaultdan sil</button></div>`:`<div class="defaultactions"><button class="make" onclick="makeExtraDefault(${si})">Bu gün üçün default et</button><button class="remove" onclick="removeExtra(${si})">Hərəkəti sil</button></div>`;
+  card.innerHTML=`<div class="exhead" onclick="toggleEx(${si})"><div><div class="exname">${esc(name)}${tierTag}${ex.support?' <span style="font-size:9px;font-weight:800;color:var(--green);background:var(--green-soft);padding:3px 6px;border-radius:10px;margin-left:5px">DURUŞ</span>':''}</div><div class="exscheme">${ex.s}</div></div><div class="exright"><span class="exsets ${sets.length?'':'zero'}">${workCount} iş</span><span class="chev">›</span></div></div><div class="exbody">${variantSel}${rows}${sg.text?`<div class="suggest">💡 ${esc(sg.text)}</div>`:''}<div class="restpick">Fasilə: <select onchange="setRestPlanBySlot(${si},this.value)">${[60,75,90,120,150,180].map(v=>`<option value="${v}" ${getRestPlan(name,ex)===v?'selected':''}>${v} san</option>`).join('')}</select><span>✓ iş setindən sonra başlayır</span></div><details class="whybox"><summary>ⓘ Niyə bu hərəkət?</summary><div>${esc(exerciseWhy(name))}</div></details><textarea class="noteinput" placeholder="Texnika qeydi: oturacaq, tutuş, ağrı, forma..." onchange="saveExerciseNoteBySlot(${si},this.value)">${esc(S.exerciseNotes[exerciseKey(name)]||S.exerciseNotes[name]||'')}</textarea><div class="addsetrow"><button class="addwarm" onclick="addSet(${si},'warmup')">＋ İsinmə seti</button><button class="addset" style="margin:0" onclick="addSet(${si},'work')">＋ İş seti</button></div><div class="exfoot">${foot}</div>${defaultCtl}</div>`;
+  list.appendChild(card);
+ });
+ const add=document.createElement('button');add.className='addex';add.textContent='＋ Başqa hərəkət əlavə et';add.onclick=addExercise;list.appendChild(add);
+ const restore=renderRestoreBox();if(restore){const wrap=document.createElement('div');wrap.innerHTML=restore;list.appendChild(wrap.firstElementChild);}
+}
+function curDay(){return getEffectiveDay(curProg,curDayIdx);}function toggleEx(si){const el=document.getElementById('ex'+si),willOpen=!el.classList.contains('open');document.querySelectorAll('.ex').forEach(c=>c.classList.remove('open'));openMap={};if(willOpen){el.classList.add('open');openMap[si]=true;}}
+function changeVariant(si,name,forceBlock=false){const slot=curSlots[si];if(slot.kind!=='prog'||!slot.ex.gid)return;const gid=slot.ex.gid,g=VARIANT_GROUPS[gid],old=effName(slot.idx);if(old===name)return;if(g.block&&!forceBlock){const b=ensureBlock(gid,slot.ex.n);if(b.variant!==name&&!confirm(`Bu seçim yeni ${g.blockWeeks} həftəlik ${g.label} bloku başladacaq. Davam edilsin?`)){renderExercises(curDay());return;}}if(sessionData[old]){if(sessionData[name]&&sessionData[name].length)sessionData[name]=sessionData[name].concat(sessionData[old]);else sessionData[name]=sessionData[old];delete sessionData[old];}variantMap[slot.idx]=name;if(g.block)S.blocks[gid]={variant:name,startDate:isoDate(todayObj())};else S.variantPrefs[gid]=name;if(S.cur)S.cur.variantMap={...variantMap};openMap={};openMap[si]=true;saveDraft();renderExercises(curDay());}
+function startNextBlock(gid,si){const g=VARIANT_GROUPS[gid],b=ensureBlock(gid,curSlots[si].ex.n),i=g.variants.indexOf(b.variant),next=g.variants[(i+1+g.variants.length)%g.variants.length];changeVariant(si,next,true);toast('Yeni blok: '+next);}
+
+/* Add-exercise modal + did-you-mean */
+function exerciseCatalog(){const s=new Set(['Back Extension','Cable Fly','Machine Shoulder Press','Dumbbell Shoulder Press','Calf Raise','Hip Thrust','Glute Bridge']);Object.values(PROGRAMS).forEach(p=>p.days.forEach(d=>d.ex.forEach(e=>s.add(e.n))));Object.values(VARIANT_GROUPS).forEach(g=>g.variants.forEach(v=>s.add(v)));TIER_GUIDE.forEach(g=>g.items.forEach(x=>s.add(x[1])));return [...s].sort();}
+function normStr(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9əöüğışç ]/g,' ').replace(/\s+/g,' ').trim();}
+function lev(a,b){a=normStr(a);b=normStr(b);const m=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)m[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return m[a.length][b.length];}
+function addExercise(){const m=document.getElementById('addExerciseModal'),inp=document.getElementById('addExerciseInput');m.classList.add('show');inp.value='';updateExerciseSuggestions();setTimeout(()=>inp.focus(),50);}function closeAddExercise(){document.getElementById('addExerciseModal').classList.remove('show');}
+function updateExerciseSuggestions(){const q=document.getElementById('addExerciseInput').value.trim(),box=document.getElementById('exerciseSuggestions'),lab=document.getElementById('didYouMeanLabel');let cand=exerciseCatalog();if(q){cand=cand.map(n=>({n,sub:normStr(n).includes(normStr(q)),d:lev(q,n)})).sort((a,b)=>(b.sub-a.sub)||a.d-b.d||a.n.localeCompare(b.n)).slice(0,6).map(x=>x.n);lab.textContent='Did you mean?';}else{cand=cand.slice(0,8);lab.textContent='Nümunələr';}box.innerHTML=cand.map(n=>`<button onclick="chooseSuggestion(decodeURIComponent('${encodeURIComponent(n)}'))">${esc(n)}</button>`).join('');}
+function chooseSuggestion(n){document.getElementById('addExerciseInput').value=n;updateExerciseSuggestions();}
+function confirmAddExercise(){const name=document.getElementById('addExerciseInput').value.trim();if(!name)return toast('Hərəkətin adını yaz');quickAddExtra(name);closeAddExercise();}
+function quickAddExtra(name){if(!sessionData[name])sessionData[name]=[];sessionExtras.add(name);S.extraBySession[sessionKey]=[...sessionExtras];persist();renderExercises(curDay());const idx=curSlots.findIndex(s=>s.kind==='extra'&&s.name===name);if(idx>=0){openMap={};openMap[idx]=true;renderExercises(curDay());document.getElementById('ex'+idx)?.scrollIntoView({behavior:'smooth',block:'center'});}toast('Əlavə edildi: '+name);}
+function removeExtra(si){const name=slotName(si);if(!confirm('Bu əlavə hərəkət silinsin?'))return;delete sessionData[name];sessionExtras.delete(name);S.extraBySession[sessionKey]=[...sessionExtras];saveDraft();renderExercises(curDay());}
+function latestPreviousSessionKey(){const keys=Object.keys(S.logs).filter(k=>k!==sessionKey&&!k.startsWith('core|')).sort((a,b)=>{const da=a.split('|')[2],db=b.split('|')[2];return da===db?a.localeCompare(b):da.localeCompare(db);});return keys.length?keys[keys.length-1]:null;}
+function renderPreviousExtrasNotice(){const box=document.getElementById('prevExtraNotice');if(!box)return;const k=latestPreviousSessionKey(),extras=k?(S.extraBySession[k]||[]):[];if(!extras.length){box.innerHTML='';return;}box.innerHTML=`<div class="coachcard"><div class="ct">Keçən məşqdən əlavə hərəkət</div><div class="cb">Keçən dəfə proqramdan əlavə bunları etmisən: <b>${extras.map(esc).join(', ')}</b>. Lazımdırsa bir kliklə bu günə də əlavə et.<div class="notice-actions">${extras.map(n=>`<button onclick="quickAddExtra(decodeURIComponent('${encodeURIComponent(n)}'))">＋ ${esc(n)}</button>`).join('')}</div></div></div>`;}
+function addSet(si,type='work'){ensureAudio();const name=slotName(si),ex=slotEx(si);if(!sessionData[name])sessionData[name]=[];const arr=sessionData[name],prev=arr.filter(s=>setType(s)===type).slice(-1)[0],sg=suggestProg(name,ex.w,ex.s,ex.bw,ex.unit);let w='';if(!ex.bw){if(prev)w=prev.w;else if(type==='work')w=sg.weight??'';}arr.push({w:ex.bw?0:w,r:prev?prev.r:'',rir:type==='work'?(prev?prev.rir:''):'',done:false,type});openMap={};openMap[si]=true;saveDraft();renderExercises(curDay());}
+function toggleDone(si,j){const name=slotName(si),ex=slotEx(si),set=sessionData[name]?.[j];if(!set)return;if(set.r===''||set.r==null){toast('Əvvəl təkrarı/saniyəni yaz');return;}if(!ex.bw&&(set.w===''||set.w==null)){toast('Əvvəl çəkini yaz');return;}set.done=!set.done;if(set.done)startRest(setType(set)==='warmup'?Math.min(60,getRestPlan(name,ex)):getRestPlan(name,ex),si);else stopRest();openMap={};openMap[si]=true;saveDraft();renderExercises(curDay());}
+function updSet(si,j,k,v){const name=slotName(si);if(sessionData[name]?.[j])sessionData[name][j][k]=(v===''?'':+v);saveDraft();const card=document.getElementById('ex'+si);let vol=0;(sessionData[name]||[]).filter(isWorkSet).forEach(s=>vol+=(+s.w||0)*(+s.r||0));const f=card?.querySelector('.exfoot b');if(f)f.textContent=vol.toLocaleString('az')+' kg';}
+function delSet(si,j){const name=slotName(si);if(sessionData[name]){sessionData[name].splice(j,1);if(!sessionData[name].length)delete sessionData[name];}openMap={};openMap[si]=true;saveDraft();renderExercises(curDay());}
+function finishWorkout(){const clean={};Object.keys(sessionData).forEach(n=>{const arr=sessionData[n].filter(s=>s.w!==''&&s.w!=null&&s.r!==''&&s.r!=null).map(s=>({...s,type:setType(s),done:true}));if(arr.length)clean[n]=arr;});if(!Object.keys(clean).length){if(S.logs[sessionKey]){delete S.logs[sessionKey];delete S.extraBySession[sessionKey];recomputeLast();persist();document.getElementById('finishBtn').classList.remove('show');stopRest();toast('Gün boşaldı və silindi');setTimeout(()=>{show('home');renderHome();},600);return;}toast('Heç bir set qeyd olunmayıb');return;}S.logs[sessionKey]=clean;S.extraBySession[sessionKey]=[...sessionExtras];Object.keys(clean).forEach(n=>{const a=clean[n].filter(isWorkSet);if(a.length)S.weights[exerciseKey(n)]=+a[a.length-1].w;});if(curProg!=='core')S.active=curProg;S.cur=null;recomputeLast();persist();document.getElementById('finishBtn').classList.remove('show');stopRest();toast('✓ Yadda saxlanıldı');setTimeout(()=>{show('home');renderHome();},650);}
+
+/* ---------- EDIT / DELETE / RESET ---------- */
+function parseIso(iso){const p=iso.split('-');return new Date(+p[0],(+p[1])-1,+p[2]);}
+function recomputeLast(){
+ const latest={};let bestKey=null,bestDate='';
+ Object.keys(S.logs).forEach(k=>{const pr=k.split('|')[0],id=k.split('|')[1],dt=k.split('|')[2];
+  const p=PROGRAMS[pr];if(!p)return;const idx=p.days.findIndex(d=>d.id===id);if(idx<0)return;
+  if(!latest[pr]||dt>latest[pr].date)latest[pr]={date:dt,idx};
+  if(dt>bestDate){bestDate=dt;bestKey=k;}});
+ S.lastDay={};Object.keys(latest).forEach(pr=>{S.lastDay[pr]=latest[pr].idx;});
+ if(bestKey){const pr=bestKey.split('|')[0];const d=parseIso(bestKey.split('|')[2]);
+  S.lastSession={prog:pr,dayIdx:latest[pr].idx,key:bestKey,dateLabel:fmtDate(d)};}else{S.lastSession=null;}
+}
+function editDay(key){
+ const pr=key.split('|')[0],id=key.split('|')[1],dt=key.split('|')[2];
+ const p=PROGRAMS[pr];if(!p){toast('Proqram tapılmadı');return;}
+ const idx=p.days.findIndex(d=>d.id===id);if(idx<0){toast('Gün tapılmadı');return;}
+ curProg=pr;curDayIdx=idx;curDateIso=dt;cameFrom='home';sessionKey=key;openMap={};
+ sessionData=S.logs[key]?JSON.parse(JSON.stringify(S.logs[key])):{};sessionExtras=new Set(S.extraBySession[key]||[]);const day=getEffectiveDay(pr,idx);variantMap=initVariantMap(day,{});
+ S.cur={prog:pr,dayIdx:idx,dateIso:dt,restEndTs:0,restEx:null,restPlanned:0,variantMap:{...variantMap}};persist();requestWakeLock();
+ const d=parseIso(dt);
+ document.getElementById('wkTitleTop').textContent=p.title+' · redaktə';
+ document.getElementById('wkDayName').textContent=day.name;
+ document.getElementById('wkProgName').textContent=p.title;
+ document.getElementById('wkDate').textContent=fmtShort(d)+' '+d.getFullYear();
+ renderExercises(day);document.getElementById('finishBtn').classList.add('show');show('workout');
+}
+function chooseDayForDate(pid,iso){
+ const p=PROGRAMS[pid];let h=`<div class="dd-date">${fmtIso(iso)} · ${p.title}</div><div style="font-size:12px;color:var(--muted);font-weight:600;margin:2px 0 8px">Hansı gün?</div>`;
+ p.days.forEach((day,i)=>{h+=`<div class="dd-ex" style="cursor:pointer" onclick="openWorkoutForDate('${pid}',${i},'${iso}')"><span>${day.name}</span><b>aç ›</b></div>`;});
+ h+=`<div class="dd-close" onclick="tapDay('${iso}')">‹ geri</div>`;
+ document.getElementById('dayDetail').innerHTML=h;
+}
+function openWorkoutForDate(pid,idx,iso){
+ const p=PROGRAMS[pid];const day=getEffectiveDay(pid,idx);
+ curProg=pid;curDayIdx=idx;curDateIso=iso;cameFrom='home';openMap={};
+ sessionKey=pid+'|'+day.id+'|'+iso;
+ sessionData=S.logs[sessionKey]?JSON.parse(JSON.stringify(S.logs[sessionKey])):{};
+ sessionExtras=new Set(S.extraBySession[sessionKey]||[]);
+ variantMap=initVariantMap(day,{});
+ S.cur={prog:pid,dayIdx:idx,dateIso:iso,restEndTs:0,restEx:null,restPlanned:0,variantMap:{...variantMap}};persist();requestWakeLock();
+ const d=parseIso(iso);
+ document.getElementById('wkTitleTop').textContent=p.title+(iso===isoDate(todayObj())?'':' · keçmiş');
+ document.getElementById('wkDayName').textContent=day.name;
+ document.getElementById('wkProgName').textContent=p.title;
+ document.getElementById('wkDate').textContent=fmtShort(d)+' '+d.getFullYear();
+ renderPreviousExtrasNotice();renderExercises(day);document.getElementById('finishBtn').classList.add('show');show('workout');
+}
+function deleteDay(key){
+ if(!confirm('Bu məşq gününü silmək istəyirsən? Geri qaytarmaq olmaz.'))return;
+ delete S.logs[key];recomputeLast();persist();
+ document.getElementById('dayDetail').classList.remove('show');renderHome();toast('Məşq günü silindi');
+}
+function resetAll(){
+ if(!confirm('BÜTÜN məşq tarixçəsi silinsin? Geri qaytarmaq olmaz.'))return;
+ S.logs={};S.weights={};S.lastDay={};S.lastSession=null;S.extraBySession={};S.blocks={};persist();
+ document.getElementById('dayDetail').classList.remove('show');renderHome();toast('Hər şey sıfırlandı');
+}
+
+/* ---------- REST + ALARM (timestamp + WebAudio + watchdog) ---------- */
+let restInt=null,restTimeout=null,restEndTs=0,restExName=null,restPlanned=0,restNodes=[],alarmRep=null,alarmFired=false;
+function setCurRest(){if(S.cur){S.cur.restEndTs=restEndTs;S.cur.restEx=restExName;S.cur.restPlanned=restPlanned;persist();}}
+function startRest(sec,si){restPlanned=sec;restExName=(si!=null&&curSlots[si])?slotName(si):null;beginRest(Date.now()+sec*1000);}
+function beginRest(endTs){restEndTs=endTs;alarmFired=false;setCurRest();const bar=document.getElementById('restBar');bar.classList.add('show');bar.classList.remove('ding','alarm');ensureAudio();scheduleAudioAlarm();scheduleWatchdog();paintRest();clearInterval(restInt);restInt=setInterval(tickRest,500);}
+function scheduleWatchdog(){clearTimeout(restTimeout);const ms=Math.max(0,restEndTs-Date.now());restTimeout=setTimeout(()=>{if(!alarmFired){alarmFired=true;fireAlarm();}},ms+50);}
+function tickRest(){const left=Math.ceil((restEndTs-Date.now())/1000);paintLeft(left);if(left<=0&&!alarmFired){alarmFired=true;fireAlarm();}}
+function addRest(s){restEndTs+=s*1000;restPlanned+=s;setCurRest();ensureAudio();scheduleAudioAlarm();scheduleWatchdog();paintRest();}
+function paintRest(){paintLeft(Math.ceil((restEndTs-Date.now())/1000));}function paintLeft(left){const m=Math.max(0,left);document.getElementById('restTime').textContent=alarmFired?'BİTDİ!':(String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));}
+function stopRest(){clearInterval(restInt);clearTimeout(restTimeout);clearInterval(alarmRep);cancelAudioAlarm();alarmFired=false;restEndTs=0;if(restExName){S.rest[exerciseKey(restExName)]=restPlanned;}if(S.cur)S.cur.restEndTs=0;persist();document.getElementById('restBar').classList.remove('show','ding','alarm');}
+function fireAlarm(){if(restExName)S.rest[exerciseKey(restExName)]=restPlanned;if(S.cur)S.cur.restEndTs=0;persist();const bar=document.getElementById('restBar');bar.classList.add('alarm');document.getElementById('restTime').textContent='BİTDİ!';let n=0;doSignal();clearInterval(alarmRep);alarmRep=setInterval(()=>{n++;doSignal();if(n>=5)clearInterval(alarmRep);},1200);}
+function doSignal(){try{if(navigator.vibrate)navigator.vibrate([450,160,450,160,600]);}catch(e){}beepBurst();const fl=document.getElementById('flash');fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go');}
+function beepBurst(){try{ensureAudio();const ac=_ac;if(!ac)return;for(let i=0;i<4;i++){const tt=ac.currentTime+i*.22,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=i%2?988:784;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.0001,tt);g.gain.exponentialRampToValueAtTime(.42,tt+.02);g.gain.exponentialRampToValueAtTime(.0001,tt+.2);o.start(tt);o.stop(tt+.21);}}catch(e){}}
+function scheduleAudioAlarm(){try{ensureAudio();const ac=_ac;if(!ac)return;cancelAudioAlarm();const secs=(restEndTs-Date.now())/1000;if(secs<=0)return;const base=ac.currentTime+secs;for(let i=0;i<6;i++){const tt=base+i*.35,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=i%2?988:784;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.0001,tt);g.gain.exponentialRampToValueAtTime(.45,tt+.03);g.gain.exponentialRampToValueAtTime(.0001,tt+.28);o.start(tt);o.stop(tt+.3);restNodes.push(o);}}catch(e){}}
+function cancelAudioAlarm(){restNodes.forEach(n=>{try{n.stop();}catch(e){}});restNodes=[];}
+function testAlarm(){ensureAudio();beepBurst();try{navigator.vibrate&&navigator.vibrate([250,100,250]);}catch(e){}toast('Siqnal testi');}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){ensureAudio();if(!document.getElementById('view-workout').classList.contains('hide'))requestWakeLock();if(restEndTs){const left=Math.ceil((restEndTs-Date.now())/1000);if(left<=0&&!alarmFired){alarmFired=true;fireAlarm();}else{paintRest();scheduleWatchdog();scheduleAudioAlarm();}}}});
+window.addEventListener('focus',()=>{if(restEndTs&&!alarmFired&&Date.now()>=restEndTs){alarmFired=true;fireAlarm();}});
+
+/* ---------- BACKUP ---------- */
+function exportData(){S.version=APP_VERSION;S.meta.updatedAt=new Date().toISOString();const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');const u=URL.createObjectURL(blob);a.href=u;a.download='mesq-backup-v'+APP_VERSION+'-'+isoDate(todayObj())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);toast('JSON backup endirildi');}
+function normalizeImported(o){if(!o||typeof o!=='object'||!o.logs||typeof o.logs!=='object')throw new Error('invalid');const oldV=+o.version||0;o.lastDay=o.lastDay||{};o.weights=o.weights||{};o.rest=o.rest||{};o.restPlan=o.restPlan||{};o.exerciseNotes=o.exerciseNotes||{};o.blocks=o.blocks||{};o.variantPrefs=o.variantPrefs||{};o.extraBySession=o.extraBySession||{};o.customDays=o.customDays||{};o.meta=o.meta||{};Object.values(o.logs).forEach(log=>Object.values(log||{}).forEach(arr=>(arr||[]).forEach(s=>{if(!s.type)s.type='work';})));if(oldV<6){o.variantPrefs.verticalPull='Turnik (Pull-up — bodyweight)';o.variantPrefs.heavyPress='Incline Smith Press';o.variantPrefs.row='Seated Cable Row';if(!o.variantPrefs.volumePress)o.variantPrefs.volumePress='Incline Machine Press — Volume';if(!o.variantPrefs.hamstring||/romanian deadlift/i.test(o.variantPrefs.hamstring))o.variantPrefs.hamstring='DB Romanian Deadlift';if(o.blocks.triceps&&/overhead triceps extension/i.test(o.blocks.triceps.variant||''))o.blocks.triceps={variant:'Overhead Cable Triceps Extension',startDate:isoDate(todayObj())};if(!o.exerciseNotes['tri-overhead-cable'])o.exerciseNotes['tri-overhead-cable']='Dumbbell overhead extension biləkdə narahatlıq verirdi. Kabel/rope ilə biləyi neytral saxla.';}o.version=APP_VERSION;if(!PROGRAMS[o.active]||o.active==='core')o.active='three';return o;}
+function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=normalizeImported(JSON.parse(r.result));S=o;persist();recomputeLast();renderHome();toast('JSON backup bərpa olundu');}catch(e){toast('Etibarlı backup deyil');}};r.readAsText(f);inp.value='';}
+function restoreAutoBackup(){const b=Store.autoBackup();if(!b){toast('Avtomatik backup tapılmadı');return;}if(!confirm('Son avtomatik lokal backup bərpa edilsin? Cari vəziyyət də ehtiyat nüsxədə qalacaq.'))return;try{S=normalizeImported(b);persist();recomputeLast();renderHome();toast('Avtomatik backup bərpa olundu');}catch(e){toast('Backup zədəlidir');}}
+
+/* ---------- TOAST ---------- */
+let tT=null;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),1600);}
+
+
+/* ---------- THEME: Auto / Dark / Light ---------- */
+const THEME_KEY='gym_theme_pref';
+function themePref(){try{const p=localStorage.getItem(THEME_KEY)||'auto';return ['auto','dark','light'].includes(p)?p:'auto';}catch(e){return 'auto';}}
+function themeIsDark(pref){return pref==='dark'||(pref==='auto'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);}
+function applyTheme(pref=themePref(),notify=false){
+  const dark=themeIsDark(pref);
+  document.documentElement.dataset.theme=dark?'dark':'light';
+  try{localStorage.setItem(THEME_KEY,pref);}catch(e){}
+  const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute('content',dark?'#0f1115':'#2563eb');
+  const btn=document.getElementById('themeBtn');if(btn)btn.textContent=pref==='auto'?'◐ Auto':pref==='dark'?'☾ Dark':'☀ Light';
+  if(notify)toast(pref==='auto'?'Tema: iPhone-a uyğun Auto':pref==='dark'?'Tema: Dark':'Tema: Light');
+}
+function cycleTheme(){const p=themePref(),next=p==='auto'?'dark':p==='dark'?'light':'auto';applyTheme(next,true);}
+try{const mq=window.matchMedia('(prefers-color-scheme: dark)');const onThemeChange=()=>{if(themePref()==='auto')applyTheme('auto',false);};if(mq.addEventListener)mq.addEventListener('change',onThemeChange);else if(mq.addListener)mq.addListener(onThemeChange);}catch(e){}
+applyTheme(themePref(),false);
+
+renderHome();
+/* Restore in-progress workout + rest timer if Chrome reloaded the tab in background */
+(function restoreSession(){try{const c=S.cur;if(c&&c.prog!=null&&c.dateIso&&PROGRAMS[c.prog]){
+ openWorkoutForDate(c.prog,c.dayIdx,c.dateIso);if(c.variantMap){variantMap=initVariantMap(curDay(),c.variantMap);if(S.cur)S.cur.variantMap={...variantMap};persist();renderExercises(curDay());}
+ if(c.restEndTs){restExName=c.restEx||null;restPlanned=c.restPlanned||90;
+  if(Date.now()<c.restEndTs+180000){beginRest(c.restEndTs);}}
+}}catch(e){}})();
+/* PWA service worker */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
