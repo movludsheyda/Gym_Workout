@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#2563eb">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Məşq Proqramım v6.2</title>
+<title>Məşq Proqramım v7</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -20,6 +20,9 @@
     var p=localStorage.getItem('gym_theme_pref')||'auto';
     var dark=p==='dark'||(p==='auto'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
     document.documentElement.dataset.theme=dark?'dark':'light';
+    var sc=parseFloat(localStorage.getItem('gym_ui_scale')||'0.92');
+    if(!(sc>=0.75&&sc<=1.3))sc=0.92;
+    document.documentElement.style.setProperty('--ui-scale',sc);
   }catch(e){}
 })();
 </script>
@@ -114,8 +117,8 @@ input,select{font-family:inherit;}
 .exhead:active{background:#fafbfc;}
 .exname{font-size:15.5px;font-weight:700;letter-spacing:-.2px;}
 .exscheme{font-size:12px;color:var(--muted);margin-top:3px;font-weight:600;}
-.exright{display:flex;align-items:center;gap:10px;}
-.exsets{font-size:11px;font-weight:800;color:var(--blue);background:var(--blue-soft);padding:5px 9px;border-radius:20px;}
+.exright{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.exsets{font-size:11px;font-weight:800;color:var(--blue);background:var(--blue-soft);padding:5px 9px;border-radius:20px;white-space:nowrap;}
 .exsets.zero{color:var(--muted);background:#f1f2f4;}
 .chev{font-size:13px;color:#bcc1cb;transition:.2s;}
 .ex.open .chev{transform:rotate(90deg);}
@@ -163,8 +166,8 @@ input,select{font-family:inherit;}
 .rest.alarm button{background:rgba(255,255,255,.25);color:#fff;}
 @keyframes ding{0%,100%{background:var(--amber);}50%{background:#f59e0b;}}
 .rest .rt{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--amber-deep);}
-.rest .rl{font-size:11px;opacity:.8;font-weight:700;}
-.rest button{color:#1a1500;font-weight:800;font-size:13px;background:rgba(0,0,0,.12);padding:8px 12px;border-radius:30px;}
+.rest .rl{font-size:11px;opacity:.8;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px;}
+.rest button{color:#1a1500;font-weight:800;font-size:12.5px;background:rgba(0,0,0,.12);padding:8px 10px;border-radius:30px;white-space:nowrap;}
 #flash{position:fixed;inset:0;background:var(--amber);z-index:200;opacity:0;pointer-events:none;}
 #flash.go{animation:flash .45s ease 2;}
 @keyframes flash{0%,100%{opacity:0;}50%{opacity:.75;}}
@@ -229,7 +232,7 @@ input,select{font-family:inherit;}
 .restorebox .rtit{font-size:11px;font-weight:800;color:var(--muted);margin-bottom:7px;}.restorebox button{margin:3px 4px 3px 0;background:#f3f4f6;border-radius:9px;padding:7px 8px;font-size:10.5px;font-weight:800;color:#374151;}
 .planrule{background:#f8fafc;border:1px solid #e5e7eb;border-radius:13px;padding:10px 11px;font-size:11px;line-height:1.5;color:#475569;font-weight:650;margin-bottom:10px;}
 
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:var(--green);color:#fff;font-weight:800;font-size:13px;padding:12px 18px;border-radius:30px;z-index:60;opacity:0;transition:.25s;pointer-events:none;}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:190px;background:var(--green);color:#fff;font-weight:800;font-size:13px;padding:12px 18px;border-radius:30px;z-index:60;opacity:0;transition:.25s;pointer-events:none;}
 .toast.show{opacity:1;}
 .hide{display:none !important;}
 
@@ -285,6 +288,83 @@ html[data-theme="dark"] .dd-actions button{background:#222731!important;border-c
 html[data-theme="dark"] .themebtn{background:#20252e;color:#f3f4f6;}
 @media(max-width:390px){.themebtn{padding:7px 8px;font-size:10px}.topright{gap:6px}.datechip{font-size:10px}.datechip b{font-size:13px}}
 
+/* v7 — UI scale (A−/A+) */
+.app,.modalbox{zoom:var(--ui-scale,1);}
+.rest,.finish{font-size:calc(14px*var(--ui-scale,1));}
+.rest .rt{font-size:calc(22px*var(--ui-scale,1));}
+.finish{font-size:calc(15px*var(--ui-scale,1));padding:calc(15px*var(--ui-scale,1));}
+.setrow,.dd-ex,.exfoot,.tierrow{border-color:var(--line)!important;}
+
+/* v7 — dark mode gaps */
+html[data-theme="dark"] .finish,html[data-theme="dark"] .modalactions .primary,html[data-theme="dark"] .blockbtn{background:#2563eb;color:#fff;}
+html[data-theme="dark"] .cal-cell.done{background:#2563eb;}
+html[data-theme="dark"] .cal-cell.done.core{background:#86efac;color:#14532d;}
+html[data-theme="dark"] .cal-cell.done.both{background:linear-gradient(135deg,#2563eb 50%,#86efac 50%);}
+html[data-theme="dark"] .modalbox{background:var(--card);color:var(--ink);}
+html[data-theme="dark"] .setrow.done{background:#10291b!important;}
+html[data-theme="dark"] .exsets.zero{background:#262c36;color:var(--muted);}
+html[data-theme="dark"] .donebtn{background:#262c36;color:#6b7280;}
+html[data-theme="dark"] .donebtn.on{background:var(--green);color:#052e16;}
+html[data-theme="dark"] .delset{background:#1d222b;color:#6b7280;}
+html[data-theme="dark"] .exhead:active{background:#1d222b;}
+html[data-theme="dark"] .restorebox{background:var(--card)!important;border-color:var(--line)!important;}
+html[data-theme="dark"] .setbadge{background:#1e2a4a;color:#c7d2fe;}
+html[data-theme="dark"] .setbadge.warm{background:#3a2e10;color:#fcd34d;}
+html[data-theme="dark"] .planrule{background:#141820;border-color:var(--line);color:#cbd5e1;}
+html[data-theme="dark"] .settable td{color:var(--ink);}
+
+/* v7 — weekly tracker / planner / ordering */
+.weekcard{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:14px 15px;box-shadow:var(--shadow);margin-bottom:10px;}
+.weekhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;}
+.weekhead .wtl{font-size:14px;font-weight:800;}
+.weekhead .wsb{font-size:11px;color:var(--muted);font-weight:700;margin-top:2px;}
+.seg{display:inline-flex;background:var(--blue-soft);border-radius:999px;padding:3px;gap:2px;flex-shrink:0;}
+.seg button{font-size:11px;font-weight:800;padding:6px 10px;border-radius:999px;color:var(--blue);}
+.seg button.on{background:var(--blue);color:#fff;}
+.mrow{display:grid;grid-template-columns:92px 1fr 52px;gap:8px;align-items:center;padding:4px 0;font-size:11.5px;font-weight:700;}
+.mrow .mn{color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mrow .mv{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;}
+.mbar{position:relative;height:8px;border-radius:99px;background:var(--line);overflow:hidden;}
+.mbar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:#f59e0b;}
+.mbar i.ok{background:var(--green);}
+.mbar i.low{background:#ef4444;}
+.mbar b{position:absolute;top:0;bottom:0;width:2px;background:var(--muted);opacity:.6;}
+.weeknote{font-size:11px;color:var(--muted);font-weight:650;line-height:1.45;margin-top:8px;}
+.plancard{background:linear-gradient(135deg,#fffbeb,#fff);border:1.5px solid #fcd34d;border-radius:var(--radius);padding:13px 15px;box-shadow:var(--shadow);margin-bottom:12px;}
+.plancard .ct{font-size:13px;font-weight:800;color:#92400e;margin-bottom:6px;}
+.plancard .cb{font-size:12px;line-height:1.5;font-weight:600;color:var(--ink);}
+.plancard ul{margin:6px 0 4px;padding-left:18px;}
+.plancard li{margin:2px 0;}
+.plancard.info{background:linear-gradient(135deg,var(--card),#f4f8ff);border-color:#cfe0ff;}
+.plancard.info .ct{color:var(--blue);}
+.planbtns{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;}
+.planbtns button{flex:1;min-width:120px;font-size:11.5px;font-weight:800;padding:9px;border-radius:11px;background:#f59e0b;color:#1a1500;}
+.planbtns button.alt{background:#f3f4f6;color:#374151;}
+html[data-theme="dark"] .plancard{background:linear-gradient(135deg,#2b2414,var(--card))!important;border-color:#8a6a20!important;}
+html[data-theme="dark"] .plancard .ct{color:#fcd34d;}
+html[data-theme="dark"] .plancard.info{background:linear-gradient(135deg,var(--card),#151d2b)!important;border-color:#29456d!important;}
+html[data-theme="dark"] .plancard.info .ct{color:var(--blue);}
+html[data-theme="dark"] .planbtns button.alt{background:#222731;color:var(--ink);}
+.boosttag,.sstag{font-size:9px;font-weight:900;padding:3px 6px;border-radius:8px;margin-left:5px;vertical-align:1px;white-space:nowrap;}
+.boosttag{background:#fef3c7;color:#92400e;}
+.sstag{background:#ede9fe;color:#5b21b6;}
+html[data-theme="dark"] .boosttag{background:#3a2e10;color:#fcd34d;}
+html[data-theme="dark"] .sstag{background:#2e1f5e;color:#c4b5fd;}
+.ordrow{display:flex;gap:6px;margin-top:10px;}
+.ordrow button{flex:1;font-size:12px;font-weight:800;padding:9px 4px;border-radius:10px;background:var(--blue-soft);color:var(--blue);border:1px solid transparent;}
+.ordrow button:disabled{opacity:.35;}
+.estline{font-size:11px;color:var(--muted);font-weight:700;margin-top:3px;}
+.fontctl{display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow);font-size:12.5px;font-weight:800;}
+.fontctl span.l{flex:1;}
+.fontctl button{min-width:40px;padding:8px 10px;border-radius:10px;background:var(--blue-soft);color:var(--blue);font-weight:900;}
+.fontctl b{min-width:44px;text-align:center;font-variant-numeric:tabular-nums;}
+.nag{background:#fff7ed;border:1.5px solid #fdba74;border-radius:14px;padding:11px 13px;font-size:12px;font-weight:700;line-height:1.45;color:#9a3412;margin-bottom:10px;}
+.nag button{margin-top:8px;width:100%;padding:9px;border-radius:10px;background:#f97316;color:#fff;font-weight:800;font-size:12px;}
+html[data-theme="dark"] .nag{background:#2b1d13;border-color:#7c4a22;color:#fdba74;}
+.rest .rend{font-size:10.5px;font-weight:700;opacity:.75;}
+.shortcutsteps{font-size:11.5px;line-height:1.5;font-weight:600;margin-top:8px;}
+.shortcutsteps ol{margin:6px 0;padding-left:18px;}
+
 </style>
 </head>
 <body>
@@ -312,32 +392,40 @@ html[data-theme="dark"] .themebtn{background:#20252e;color:#f3f4f6;}
       <div class="calcount" id="calCount">Bu ay: 0 məşq</div>
     </div>
     <div class="dd" id="dayDetail"></div>
+    <div id="backupNag"></div>
+    <div class="lbl">Bu həftə — həftəlik setlər</div>
+    <div id="weekCard"></div>
     <div id="coachSummary"></div>
 
 
     <div class="lbl">Bələdçi</div>
     <div class="guidegrid">
       <button class="guidebtn" onclick="openRankings()"><b>Hərəkət reytinqi</b><span>S → A+ → A və sənin üçün uyğunluq qeydləri</span></button>
-      <button class="guidebtn" onclick="openSetGuide()"><b>Həftəlik set cədvəli</b><span>Min · sənin hədəfin · praktik max</span></button>
+      <button class="guidebtn" onclick="openSetGuide()"><b>Həftəlik set cədvəli</b><span>Hər əzələ üçün set · təkrar · RIR + izahlar</span></button>
     </div>
-    <div class="planrule"><b>2 yoxsa 3 gün?</b><br>Əvvəlcədən yalnız 2 dəfə gedəcəyini bilirsənsə <b>2 Günlük</b> seç. 3 günlük həftədə bir günü gözlənilmədən buraxsan, həftəni sıfırlama: növbəti zal girişində növbəti yaşıl günü et (1→2→3 dövrü davam etsin).</div>
+    <div class="planrule"><b>Həftə 2 gün olacaqsa?</b><br>Əvvəlcədən bilirsənsə yuxarıda <b>“2 gün”</b> seç və ya <b>2 Günlük</b> proqramı aktiv et. Həftənin ortasında bilirsənsə, məşqi açanda <b>“Bu həftənin son məşqidir”</b> düyməsinə bas: tətbiq həftə ərzində çatışmayan setləri hesablayıb bu məşqə əlavə edəcək (maks. ~15 dəq).</div>
 
     <div class="lbl">Proqramlar</div>
     <div id="programList"></div>
 
 
-    <div class="lbl">Siqnal etibarlılığı</div>
+    <div class="lbl">Görünüş</div>
+    <div class="fontctl"><span class="l">Şrift ölçüsü</span><button onclick="changeScale(-1)">A−</button><b id="scaleVal">92%</b><button onclick="changeScale(1)">A+</button></div>
+
+    <div class="lbl">Taymer siqnalı</div>
     <div class="coachcard alarmcard" id="alarmSupport">
-      <div class="ct">Arxa-fon taymeri</div>
-      <div class="cb" id="alarmSupportText">Taymer exact timestamp + WebAudio + watchdog ilə işləyir. Chrome başqa tətbiqdə prosesi dondurarsa səs gecikə bilər; qayıdan kimi vaxt bitibsə dərhal xəbərdarlıq edilir.</div>
-      <button class="alarmtest" onclick="testAlarm()">🔔 Siqnalı test et</button>
+      <div class="ct">Fasilə taymeri</div>
+      <div class="cb" id="alarmSupportText">Tətbiq açıq olanda taymer səslə xəbər verir (iPhone səssiz rejimdə olsa da). Tətbiqdən çıxanda iOS veb-tətbiqi dondurur, ona görə arxa fonda bildiriş göndərə bilmir. Bunun həlli: fasilə zolağındakı <b>⏱ iPhone</b> düyməsi qalan vaxtı iPhone-un öz taymerinə ötürür.</div>
+      <details class="whybox"><summary>⏱ iPhone taymerini bir dəfəlik qur (2 dəq)</summary><div class="shortcutsteps"><ol><li><b>Qısayollar</b> (Shortcuts) tətbiqini aç → <b>＋</b>.</li><li><b>“Taymeri başlat”</b> (Start Timer) əməliyyatını əlavə et.</li><li>Müddət sahəsinə toxun → <b>“Qısayol girişi”</b> (Shortcut Input) seç, vahidi <b>saniyə</b> et.</li><li>Qısayolun adını dəqiq belə yaz: <b>Mesq Taymer</b>.</li><li>Burada test et: <button class="alarmtest" onclick="openPhoneTimer(5)">5 san test</button></li></ol>İlk dəfə iPhone “Qısayollar açılsın?” soruşa bilər — icazə ver. Taymer başlayandan sonra tətbiqə özün qayıt.</div></details>
+      <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;font-weight:700;margin-top:10px;line-height:1.4"><input type="checkbox" id="loudAlarm" onchange="toggleLoudAlarm(this.checked)" style="margin-top:2px"><span>Səssiz rejimdə də səslənsin<br><span style="color:var(--muted);font-weight:600">Qulaqcıqla musiqi dinləyəndə musiqi dayanırsa, bunu söndür.</span></span></label>
+      <button class="alarmtest" onclick="testAlarm()">🔔 Səsi test et</button>
     </div>
 
     <div class="lbl">Data təhlükəsizliyi</div>
     <div class="backup">
-      <button onclick="exportData()">⬇︎ JSON backup</button>
-      <button onclick="document.getElementById('imp').click()">⬆︎ JSON bərpa</button>
-      <input id="imp" type="file" accept="application/json" class="hide" onchange="importData(this)">
+      <button onclick="exportData()">⬇︎ Backup (iCloud/Fayllar)</button>
+      <button onclick="document.getElementById('imp').click()">⬆︎ Backup-dan bərpa</button>
+      <input id="imp" type="file" accept=".json,application/json" class="hide" onchange="importData(this)">
     </div>
     <div class="backup"><button onclick="restoreAutoBackup()">↶ Son avtomatik backupı bərpa et</button></div>
     <div class="backupstatus" id="backupStatus">Avtomatik lokal JSON backup aktivdir</div>
@@ -359,7 +447,7 @@ html[data-theme="dark"] .themebtn{background:#20252e;color:#f3f4f6;}
 
   <section id="view-sets" class="hide">
     <div class="bar"><button class="back" onclick="goHome()">‹ Geri</button><h2>Həftəlik set cədvəli</h2></div>
-    <div class="guideintro">Bunlar <b>iş setləridir</b>; isinmə setləri sayılmır. “Min” inkişafı başlatmaq/saxlamaq üçün praktik minimum, “Hədəf” sənin 60–70 dəqiqəlik proqramın, “Max” isə daha çox vaxt/bərpa tələb edən yuxarı həddir. Compound-lardan gələn dolayı qol/glute yükü ayrıca nəzərə alınır.</div>
+    <div class="guideintro">Rəqəmlər <b>həftəlik effektiv iş setləridir</b>; isinmə setləri sayılmır, dolayı set ½ sayılır. “Min” — inkişafı davam etdirmək üçün aşağı hədd; “Hədəf” — sənin 60–75 dəqiqəlik 3 günlük proqramın tam həftədə verdiyi rəqəm. RIR = setin sonunda neçə təkrar ehtiyat qalıb. Ana səhifədəki “Bu həftə” paneli bu rəqəmləri avtomatik sayır.</div>
     <div id="setGuideTable"></div>
   </section>
 
@@ -367,8 +455,9 @@ html[data-theme="dark"] .themebtn{background:#20252e;color:#f3f4f6;}
     <div class="bar"><button class="back" onclick="backToProgram()">‹ Geri</button><h2 id="wkTitleTop">Məşq</h2></div>
     <div class="wkhead">
       <div><div class="wt" id="wkDayName"></div><div class="ws" id="wkProgName"></div></div>
-      <div class="wdate">bu məşq<b id="wkDate"></b></div>
+      <div class="wdate">bu məşq<b id="wkDate"></b><div class="estline" id="wkEst"></div></div>
     </div>
+    <div id="planCard"></div>
     <div id="prevExtraNotice"></div>
     <div id="exList"></div>
   </section>
@@ -389,15 +478,15 @@ html[data-theme="dark"] .themebtn{background:#20252e;color:#f3f4f6;}
 </div>
 
 <div class="rest" id="restBar">
-  <div><div class="rl">İSTİRAHƏT</div><div class="rt" id="restTime">01:30</div></div>
-  <div style="display:flex;gap:8px;"><button onclick="addRest(30)">+30s</button><button onclick="stopRest()">Dayandır</button></div>
+  <div><div class="rl" id="restLabel">İSTİRAHƏT</div><div class="rt" id="restTime">01:30</div><div class="rend" id="restEnd"></div></div>
+  <div style="display:flex;gap:6px;"><button onclick="openPhoneTimer()">⏱ iPhone</button><button onclick="addRest(30)">+30s</button><button onclick="stopRest()">Dayandır</button></div>
 </div>
 <button class="finish" id="finishBtn" onclick="finishWorkout()">✓ Məşqi bitir və yadda saxla</button>
 <div class="toast" id="toast"></div>
 
 <script>
 /* ---------- STORAGE (offline + two-copy local JSON recovery) ---------- */
-const APP_VERSION=6;
+const APP_VERSION=7;
 const Store=(()=>{let ok=false,mem={};try{localStorage.setItem('__t','1');localStorage.removeItem('__t');ok=true;}catch(e){ok=false;}
  const get=k=>{try{return ok?localStorage.getItem(k):(mem[k]||null);}catch(e){return mem[k]||null;}};
  const set=(k,v)=>{try{if(ok)localStorage.setItem(k,v);else mem[k]=v;}catch(e){mem[k]=v;}};
@@ -418,8 +507,8 @@ const PROGRAMS={
    {n:'Turnik (Pull-up — bodyweight)',gid:'verticalPull',s:'2×6–12 · S tier',w:null,tier:'S'},
    {n:'Leg Press',s:'3×10–15 · S tier',w:100,tier:'S'},
    {n:'Lateral Raise',s:'2×12–20 · S tier',w:12.5,tier:'S'},
-   {n:'Overhead Cable Triceps Extension',gid:'triceps',s:'2×10–15 · S tier',w:null,tier:'S'},
-   {n:'Incline Dumbbell Curl',gid:'biceps',s:'2×8–15 · S tier',w:null,tier:'S'},
+   {n:'Overhead Cable Triceps Extension',gid:'triceps',s:'2×10–15 · S tier',w:null,tier:'S',ss:'arms'},
+   {n:'Incline Dumbbell Curl',gid:'biceps',s:'2×8–15 · S tier',w:null,tier:'S',ss:'arms'},
    {n:'Face Pull',s:'1–2×15–20 · A / qamət',w:50,support:true,tier:'A'},
    {n:'Hanging Knee / Leg Raise',s:'2×8–15 · A+',bw:true,support:true,tier:'A+'},
    {n:'Stretch / Mobility Finisher',s:'1×180–300 san',bw:true,unit:'san',trackOnly:true,support:true}]},
@@ -430,19 +519,19 @@ const PROGRAMS={
    {n:'DB Romanian Deadlift',gid:'hamstring',s:'2×8–12 · A+ · yalnız rahatdırsa',w:20,tier:'A+'},
    {n:'Lateral Raise',s:'2×12–20 · S tier',w:12.5,tier:'S'},
    {n:'Reverse Pec Deck',gid:'rearDelt',s:'2×12–20 · S tier',w:40,tier:'S'},
-   {n:'Triceps Rope Pushdown',gid:'tricepsB',s:'2×10–15 · A+',w:40,tier:'A+'},
-   {n:'Hammer Curl',gid:'bicepsB',s:'2×8–15 · A',w:15,tier:'A'},
+   {n:'Triceps Rope Pushdown',gid:'tricepsB',s:'2×10–15 · A+',w:40,tier:'A+',ss:'arms'},
+   {n:'Hammer Curl',gid:'bicepsB',s:'2×8–15 · A',w:15,tier:'A',ss:'arms'},
    {n:'Face Pull',s:'1–2×15–20 · A / qamət',w:50,support:true,tier:'A'},
    {n:'Hanging Knee / Leg Raise',s:'2×8–15 · A+',bw:true,support:true,tier:'A+'},
    {n:'Stretch / Mobility Finisher',s:'1×180–300 san',bw:true,unit:'san',trackOnly:true,support:true}]}]},
- three:{title:'3 Günlük',sub:'60–70 dəq · sinə/çiyin/qol prioriteti + qamət/core · rolling 1→2→3',days:[
+ three:{title:'3 Günlük',sub:'60–75 dəq · sinə/çiyin/qol prioriteti + qamət/core · həftə planına görə kompensasiya',days:[
   {id:'1',name:'Gün 1 — UPPER Heavy',ex:[
    {n:'Incline Smith Press',gid:'heavyPress',s:'3×6–10 · S tier',w:40,tier:'S'},
    {n:'Seated Machine Chest Press',s:'2×8–15 · S tier',w:85,tier:'S'},
-   {n:'Turnik (Pull-up — bodyweight)',gid:'verticalPull',s:'2×6–12 · S tier',w:null,tier:'S'},
+   {n:'Turnik (Pull-up — bodyweight)',gid:'verticalPull',s:'3×6–12 · S tier',w:null,tier:'S'},
    {n:'Lateral Raise',s:'3×12–20 · S tier',w:12.5,tier:'S'},
-   {n:'Overhead Cable Triceps Extension',gid:'triceps',s:'2×10–15 · S tier',w:null,tier:'S'},
-   {n:'Incline Dumbbell Curl',gid:'biceps',s:'2×8–15 · S tier',w:null,tier:'S'},
+   {n:'Overhead Cable Triceps Extension',gid:'triceps',s:'3×10–15 · S tier',w:null,tier:'S',ss:'arms'},
+   {n:'Incline Dumbbell Curl',gid:'biceps',s:'3×8–15 · S tier',w:null,tier:'S',ss:'arms'},
    {n:'Face Pull',s:'2×15–20 · A / qamət',w:50,support:true,tier:'A'},
    {n:'Hanging Knee / Leg Raise',s:'2×8–15 · A+',bw:true,support:true,tier:'A+'},
    {n:'Stretch / Mobility Finisher',s:'1×180–300 san',bw:true,unit:'san',trackOnly:true,support:true}]},
@@ -452,16 +541,15 @@ const PROGRAMS={
    {n:'DB Romanian Deadlift',gid:'hamstring',s:'3×8–12 · A+ · yalnız rahatdırsa',w:20,tier:'A+'},
    {n:'Seated Cable Row',gid:'row',s:'3×8–15 · S tier',w:50,tier:'S'},
    {n:'Reverse Pec Deck',gid:'rearDelt',s:'2×12–20 · S tier',w:40,tier:'S'},
-   {n:'Face Pull',s:'2×15–20 · A / qamət',w:50,support:true,tier:'A'},
    {n:'Pallof Press',gid:'coreMove',s:'2×10–15 · A+',w:15,support:true,tier:'A+'},
    {n:'Stretch / Mobility Finisher',s:'1×180–300 san',bw:true,unit:'san',trackOnly:true,support:true}]},
   {id:'3',name:'Gün 3 — UPPER Volume',ex:[
    {n:'Incline Machine Press — Volume',gid:'volumePress',s:'3×8–12 · S tier',w:null,tier:'S'},
    {n:'Pec Deck',s:'2×10–15 · S/A+',w:55,tier:'A+'},
    {n:'Seated Cable Row',gid:'row',s:'2×8–15 · S tier',w:50,tier:'S'},
-   {n:'Lateral Raise',s:'3×12–20 · S tier',w:12.5,tier:'S'},
-   {n:'Triceps Rope Pushdown',gid:'tricepsB',s:'2×10–15 · A+',w:40,tier:'A+'},
-   {n:'Hammer Curl',gid:'bicepsB',s:'2×8–15 · A',w:15,tier:'A'},
+   {n:'Lateral Raise',s:'4×12–20 · S tier',w:12.5,tier:'S'},
+   {n:'Triceps Rope Pushdown',gid:'tricepsB',s:'3×10–15 · A+',w:40,tier:'A+',ss:'arms'},
+   {n:'Hammer Curl',gid:'bicepsB',s:'3×8–15 · A',w:15,tier:'A',ss:'arms'},
    {n:'Face Pull',s:'2×15–20 · A / qamət',w:50,support:true,tier:'A'},
    {n:'Hanging Knee / Leg Raise',s:'2×8–15 · A+',bw:true,support:true,tier:'A+'},
    {n:'Stretch / Mobility Finisher',s:'1×180–300 san',bw:true,unit:'san',trackOnly:true,support:true}]}]},
@@ -553,20 +641,52 @@ const TIER_GUIDE=[
   ['C','Vacuum','Yağ yandırmır; yalnız qarın nəzarətinə kiçik əlavə.'] ]}
 ];
 
+/* Weekly set guide (v7). Effective sets: direct set = 1, indirect (e.g. presses → triceps) = 0.5. */
 const WEEKLY_SET_GUIDE=[
- ['Sinə','6','10','12–14','3+2 set × 2 upper günü. Sənin əsas vizual prioritetin.'],
- ['Yan çiyin','4','6','8–10','3 set × 2 upper günü.'],
- ['Arxa çiyin / scapula','4','6–8','10','Face Pull + Reverse Pec Deck birlikdə.'],
- ['Lat + əsas row','6','7','10–12','Pull-up 2 + Cable Row 3+2.'],
- ['Biceps — direct','4','4','6–8','Pull/row əlavə dolayı yük verir.'],
- ['Triceps — direct','4','4','6–8','Chest presslər əlavə dolayı yük verir.'],
- ['Quadriceps','4','5','8–10','Leg Press 3 + Leg Extension 2.'],
- ['Hamstring','3–4','3','6–8','Hazırda komfort məhdudiyyətinə görə konservativ. Ağrısız variant tapılsa 4–6 yaxşıdır.'],
- ['Glute','4','~5 dolayı','8–10','Leg Press + hip hinge-dən gəlir; ayrıca hip thrust məcburi deyil.'],
- ['Calf','4','0–4 optional','8','Prioritet deyil; vaxt varsa 2×2.'],
- ['Abs / core','4','6','8–10','Hanging Raise 2+2 + Pallof 2.'],
- ['Qamət dəstəyi','4','6–8','Face Pull/Reverse Pec Deck/row; “daha çox” həmişə “daha yaxşı” deyil.']
+ ['Sinə (üst sinə prioritet)','8','10','6–15','RIR 0–2','Incline Smith 3 + Machine Press 2 + Incline Machine 3 + Pec Deck 2'],
+ ['Yan çiyin','6','7','12–20','RIR 0–2','Lateral Raise 3+4 — çiyini enli göstərən əsas əzələ'],
+ ['Triceps (effektiv)','7','10','10–15','RIR 0–2','3+3 birbaşa + presslərdən ½ hesabı'],
+ ['Biceps (effektiv)','7','10','8–15','RIR 0–2','3+3 birbaşa + turnik/row-dan ½ hesabı'],
+ ['Kürək (lat + row)','6','8','6–15','RIR 1–2','Turnik 3 + Cable Row 3 + 2'],
+ ['Arxa çiyin / qamət','4','6','12–20','RIR 1–3','Face Pull 2+2 + Reverse Pec Deck 2'],
+ ['Qarın / core','4','6','8–15','RIR 1–3','Hanging Raise 2+2 + Pallof 2'],
+ ['Quadriceps (ön bud)','3','5','10–15','RIR 1–2','Leg Press 3 + Leg Extension 2. Saxlamaq üçün 3 kifayətdir'],
+ ['Hamstring / glute','2','3','8–12','RIR 2–3','DB RDL — yalnız rahatdırsa']
 ];
+const SET_GUIDE_NOTES=[
+ ['2 set effektivdirmi?','Bəli — əgər hər set uğursuzluğa yaxın bitirsə (RIR 0–2: 0–2 təkrar ehtiyat qalır). Rahat bitən 2 set demək olar heç nə vermir. 3-cü set əlavə fayda verir, amma 1-ci və 2-ci setdən azdır.'],
+ ['Həftəlik rəqəm nədir?','Bir əzələnin həftə ərzində aldığı ağır iş setlərinin cəmi. Hədəf ~10 set əksər insanda yaxşı nəticə verir; “Min” isə inkişafı davam etdirmək/saxlamaq üçün aşağı həddir.'],
+ ['Niyə ½ set?','Sinə pressi tricepsi, turnik/row bicepsi də işlədir, amma tam yox. Ona görə tədqiqatlarda dolayı setlər təxminən yarım set kimi sayılır.'],
+ ['Məşq buraxanda?','Həftə 2 gün olacaqsa, son məşqdə “Bu həftənin son məşqidir” düyməsini bas. Tətbiq “Min”-ə çatmayan əzələləri prioritet sırası ilə (sinə → çiyin → qollar → kürək → ayaq) bu məşqə əlavə edir, maks. ~8 set.'],
+ ['Proqressiya','Çəkini dəyişməzdən əvvəl təkrarı aralığın yuxarı həddinə çatdır (məs. 3×10–15-də hamısı 15). Sonra çəkini 1 addım artır və aşağı həddən başla.']
+];
+const MUSCLES=[
+ {id:'chest',l:'Sinə',min:8,t:10},
+ {id:'side',l:'Yan çiyin',min:6,t:7},
+ {id:'tri',l:'Triceps',min:7,t:10},
+ {id:'bi',l:'Biceps',min:7,t:10},
+ {id:'back',l:'Kürək',min:6,t:8},
+ {id:'rear',l:'Arxa çiyin',min:4,t:6},
+ {id:'core',l:'Qarın/core',min:4,t:6},
+ {id:'quad',l:'Ön bud',min:3,t:5},
+ {id:'ham',l:'Arxa bud',min:2,t:3}
+];
+/* exerciseKey → effective set contribution per muscle */
+function musclesFor(name){const k=exerciseKey(name);
+ if(/^(incline-smith|incline-machine|incline-db|incline-barbell|seated-machine-chest)$/.test(k))return{chest:1,tri:.5};
+ if(k==='pec-deck')return{chest:1};
+ if(k==='lateral-raise')return{side:1};
+ if(k==='face-pull'||k==='reverse-pec-deck')return{rear:1};
+ if(/^(pullup|weighted-pullup|lat-pulldown|close-pulldown)$/.test(k))return{back:1,bi:.5};
+ if(/row/.test(k))return{back:1,bi:.5};
+ if(/^tri-/.test(k))return{tri:1};
+ if(/^bi-/.test(k))return{bi:1};
+ if(k==='leg-press'||k==='leg-extension')return{quad:1};
+ if(/^(db-rdl|rdl|seated-leg-curl|lying-leg-curl|ham-backext)$/.test(k))return{ham:1};
+ if(/^(pallof|dead-bug|bird-dog|reverse-crunch|plank)$/.test(k)||/hanging|leg-raise|cable-crunch/.test(k))return{core:1};
+ if(/hip-thrust|glute-bridge/.test(k))return{ham:.5};
+ return{};
+}
 
 /* Variant groups: major compounds stable; arms use 6-week blocks where useful. */
 const VARIANT_GROUPS={
@@ -608,6 +728,11 @@ function canonicalVariant(gid,name){const g=VARIANT_GROUPS[gid];if(!g)return nam
 
 /* ---------- STATE ---------- */
 let S=Store.load()||{version:APP_VERSION,name:'Movlud',active:'three',lastDay:{},weights:{},logs:{},rest:{},restPlan:{},exerciseNotes:{},lastSession:null,blocks:{},variantPrefs:{},extraBySession:{},customDays:{}};
+/* v6 base exercise order — used once to convert old index-based ids ('base:3') to name-based ids ('b:Lateral Raise') */
+const LEGACY_V6={"twice|A":["Incline Smith Press","Seated Machine Chest Press","Turnik (Pull-up — bodyweight)","Leg Press","Lateral Raise","Overhead Cable Triceps Extension","Incline Dumbbell Curl","Face Pull","Hanging Knee / Leg Raise","Stretch / Mobility Finisher"],"twice|B":["Incline Machine Press — Volume","Pec Deck","Seated Cable Row","DB Romanian Deadlift","Lateral Raise","Reverse Pec Deck","Triceps Rope Pushdown","Hammer Curl","Face Pull","Hanging Knee / Leg Raise","Stretch / Mobility Finisher"],"three|1":["Incline Smith Press","Seated Machine Chest Press","Turnik (Pull-up — bodyweight)","Lateral Raise","Overhead Cable Triceps Extension","Incline Dumbbell Curl","Face Pull","Hanging Knee / Leg Raise","Stretch / Mobility Finisher"],"three|2":["Leg Press","Leg Extension","DB Romanian Deadlift","Seated Cable Row","Reverse Pec Deck","Face Pull","Pallof Press","Stretch / Mobility Finisher"],"three|3":["Incline Machine Press — Volume","Pec Deck","Seated Cable Row","Lateral Raise","Triceps Rope Pushdown","Hammer Curl","Face Pull","Hanging Knee / Leg Raise","Stretch / Mobility Finisher"],"four|1":["Incline Smith Press","Seated Machine Chest Press","Lateral Raise","Overhead Cable Triceps Extension"],"four|2":["Turnik (Pull-up — bodyweight)","Seated Cable Row","Reverse Pec Deck","Face Pull"],"four|3":["Leg Press","Leg Extension","DB Romanian Deadlift","Pallof Press"],"four|4":["Lateral Raise","Incline Dumbbell Curl","Triceps Rope Pushdown"],"five|1":["Incline Smith Press","Seated Machine Chest Press"],"five|2":["Turnik (Pull-up — bodyweight)","Seated Cable Row","Reverse Pec Deck","Face Pull"],"five|3":["Incline Dumbbell Curl","Overhead Cable Triceps Extension","Lateral Raise"],"five|4":["Leg Press","Leg Extension","DB Romanian Deadlift","Pallof Press"],"five|5":["Incline Machine Press — Volume","Pec Deck","Lateral Raise"],"core|C1":["Hip Flexor Stretch (hər tərəf)","Glute Bridge","Pallof Press","Side Plank (hər tərəf)"],"core|C2":["Thoracic Extension (foam roller/bench)","Bird Dog","Face Pull","Reverse Pec Deck"]};
+function ensureV7Fields(o){['dayOrder','incPlan','weekPlan','sessionPlan','planDismiss'].forEach(k=>{if(!o[k]||typeof o[k]!=='object')o[k]={};});if(!o.meta)o.meta={};return o;}
+function migrateV7(o){const ver=+o.version||0;ensureV7Fields(o);if(ver<7&&o.customDays){Object.keys(o.customDays).forEach(k=>{const c=o.customDays[k],names=LEGACY_V6[k];if(!c||!Array.isArray(c.removed))return;c.removed=c.removed.map(id=>{const m=/^base:(\d+)$/.exec(id);return(m&&names&&names[+m[1]])?'b:'+names[+m[1]]:id;});});}return o;}
+
 const LOADED_VERSION=+S.version||0;
 if(!S.lastDay)S.lastDay={};if(!S.weights)S.weights={};if(!S.logs)S.logs={};if(!S.rest)S.rest={};if(!S.restPlan)S.restPlan={};if(!S.exerciseNotes)S.exerciseNotes={};if(!S.meta)S.meta={};if(!S.blocks)S.blocks={};if(!S.variantPrefs)S.variantPrefs={};if(!S.extraBySession)S.extraBySession={};if(!S.customDays)S.customDays={};
 if(!PROGRAMS[S.active]||S.active==='core')S.active='three';
@@ -621,6 +746,7 @@ if(LOADED_VERSION<6){
  if(!S.exerciseNotes['tri-overhead-cable'])S.exerciseNotes['tri-overhead-cable']='Dumbbell overhead extension biləkdə narahatlıq verirdi. Kabel/rope ilə biləyi neytral saxla.';
 }
 
+migrateV7(S);if(!S.settings)S.settings={};
 S.version=APP_VERSION;
 function persist(){S.version=APP_VERSION;S.meta.updatedAt=new Date().toISOString();Store.save(S);paintBackupStatus();}
 function paintBackupStatus(){const el=document.getElementById('backupStatus');if(!el)return;const t=Store.backupTime();el.textContent='Avtomatik lokal JSON backup aktivdir'+(t?' · '+new Date(t).toLocaleString('az-AZ'):'');}
@@ -649,7 +775,7 @@ function renderHome(){
  document.getElementById('weekday').textContent=AZ_DAY[d.getDay()];
  document.getElementById('today').textContent=fmtDate(d);
  if(calY===undefined){calY=d.getFullYear();calM=d.getMonth();}
- renderCalendar();renderCoachSummary();paintBackupStatus();
+ renderCalendar();renderBackupNag();renderWeekCard();renderCoachSummary();paintBackupStatus();paintScale();const la=document.getElementById('loudAlarm');if(la)la.checked=!(S.settings&&S.settings.loudAlarm===false);
  const list=document.getElementById('programList');list.innerHTML='';
  ORDER.forEach(pid=>{const p=PROGRAMS[pid];const isCore=pid==='core';const isA=!isCore&&S.active===pid;
   const card=document.createElement('div');card.className='pcard'+(isA?' active':'');
@@ -668,14 +794,14 @@ function tierCls(t){return t==='S'?'s':t==='A+'?'ap':t==='A'?'a':t==='B'?'b':'c'
 function openRankings(){renderRankings();show('rankings');}
 function renderRankings(){const box=document.getElementById('rankingList');if(!box)return;box.innerHTML=TIER_GUIDE.map(g=>`<div class="tiergroup"><h3>${esc(g.g)}</h3>${g.items.map(x=>`<div class="tierrow"><div class="tierbadge ${tierCls(x[0])}">${esc(x[0])}</div><div><div class="tiername">${esc(x[1])}</div><div class="tiernote">${esc(x[2])}</div></div></div>`).join('')}</div>`).join('');}
 function openSetGuide(){renderSetGuide();show('sets');}
-function renderSetGuide(){const box=document.getElementById('setGuideTable');if(!box)return;box.innerHTML=`<table class="settable"><thead><tr><th>Əzələ</th><th>Min</th><th>Hədəf</th><th>Max</th><th>Qeyd</th></tr></thead><tbody>${WEEKLY_SET_GUIDE.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).join('')}</tbody></table>`;}
+function renderSetGuide(){const box=document.getElementById('setGuideTable');if(!box)return;box.innerHTML=`<table class="settable"><thead><tr><th>Əzələ</th><th>Min</th><th>Hədəf</th><th>Təkrar</th><th>Gərginlik</th><th>Haradan gəlir</th></tr></thead><tbody>${WEEKLY_SET_GUIDE.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td><td>${esc(r[5])}</td></tr>`).join('')}</tbody></table><div style="margin-top:12px">${SET_GUIDE_NOTES.map(n=>`<details class="whybox" style="background:var(--card)"><summary>${esc(n[0])}</summary><div>${esc(n[1])}</div></details>`).join('')}</div>`;}
 
 function latestProgramIso(pid){let best='';Object.keys(S.logs).forEach(k=>{const a=k.split('|');if(a[0]===pid&&a[2]>best)best=a[2];});return best;}
 function setActive(pid){if(pid==='core')return;const prev=S.active;S.active=pid;if(pid==='twice'&&prev!=='twice'){const last=latestProgramIso('twice');if(last){const age=(todayObj()-parseIso(last))/86400000;if(age>21)delete S.lastDay.twice;}}persist();renderHome();toast('Aktiv: '+PROGRAMS[pid].title+(pid==='twice'?' · yeni 2 günlük həftə A-dan başlaya bilər':''));}
 function renderCoachSummary(){
- const box=document.getElementById('coachSummary');if(!box)return;const p=PROGRAMS[S.active]||PROGRAMS.three;const li=(S.active in S.lastDay)?S.lastDay[S.active]:null;const ni=(li===null)?0:(li+1)%p.days.length;const next=p.days[ni];const now=Date.now(),weekAgo=now-7*86400000;let w=0,c=0;Object.keys(S.logs).forEach(k=>{const dt=new Date(k.split('|')[2]+'T12:00:00').getTime();if(dt>=weekAgo){if(k.startsWith('core|'))c++;else w++;}});const arm=['triceps','biceps'].map(g=>{const b=S.blocks[g],vg=VARIANT_GROUPS[g];if(!b||!vg)return'';return `${vg.label}: ${esc(b.variant)} · həftə ${Math.min(blockWeek(b),vg.blockWeeks)}/${vg.blockWeeks}`;}).filter(Boolean).join('<br>');
- const rule=S.active==='twice'?'Bu həftə 2 dəfə gedirsənsə A→B et. 3 günlük data eyni hərəkət adları ilə paylaşılır.':'3 günlükdə günləri təqvim həftəsinə bağlama: 1→2→3 rolling davam et. Bir günü qaçırsansa növbəti girişdə növbəti günü et.';
- box.innerHTML=`<div class="coachcard"><div class="ct">Müəllim paneli</div><div class="cb">Növbəti əsas məşq: <b>${esc(next.name)}</b><br>Son 7 gün: <b>${w} ağırlıq</b>${c?` + ${c} core`:''}.<br>${arm?arm+'<br>':''}${rule}<br><b>Set qaydası:</b> əsas prioritet press/leg press/row kimi hərəkətlər lazım olduqda 3 set; izolasiya və qol hərəkətlərində çox vaxt 2 keyfiyyətli set kifayətdir. İsinmə setləri həcm/progres hesabına daxil deyil.</div></div>`;
+ const box=document.getElementById('coachSummary');if(!box)return;const p=PROGRAMS[S.active]||PROGRAMS.three;const ni=recommendedNextIdx(S.active);const next=p.days[ni];const now=Date.now(),weekAgo=now-7*86400000;let w=0,c=0;Object.keys(S.logs).forEach(k=>{const dt=new Date(k.split('|')[2]+'T12:00:00').getTime();if(dt>=weekAgo){if(k.startsWith('core|'))c++;else w++;}});const arm=['triceps','biceps'].map(g=>{const b=S.blocks[g],vg=VARIANT_GROUPS[g];if(!b||!vg)return'';return `${vg.label}: ${esc(b.variant)} · həftə ${Math.min(blockWeek(b),vg.blockWeeks)}/${vg.blockWeeks}`;}).filter(Boolean).join('<br>');
+ const rule=S.active==='twice'?'Bu həftə 2 dəfə gedirsənsə A→B et. 3 günlük data eyni hərəkət adları ilə paylaşılır.':'Həftə 3 gündürsə 1→2→3 davam et. Həftə 2 gün olacaqsa: iki upper günü (1 və 3) et, son məşqdə tətbiq ayaq və çatışmayan setləri əlavə edəcək.';
+ box.innerHTML=`<div class="coachcard"><div class="ct">Müəllim paneli</div><div class="cb">Növbəti əsas məşq: <b>${esc(next.name)}</b><br>Son 7 gün: <b>${w} ağırlıq</b>${c?` + ${c} core`:''}.<br>${arm?arm+'<br>':''}${rule}<br><b>Set qaydası:</b> prioritet əzələlər (sinə, yan çiyin, qollar) 3 set; dəstək hərəkətləri 2 set. Hər iş seti RIR 0–2 ilə bitməlidir. İsinmə setləri hesaba daxil deyil.</div></div>`;
 }
 function editName(){const n=prompt('Adını yaz:',S.name);if(n&&n.trim()){S.name=n.trim();persist();renderHome();}}
 
@@ -742,15 +868,22 @@ function presetFor(name){const n=(name||'').toLowerCase();let ex={n:name,s:'2×1
  else if(/pallof|dead bug|bird dog|front plank|reverse crunch/.test(n)){ex={...ex,s:'2×10–15',gid:'coreMove',support:true};}
  else if(/hanging knee|leg raise/.test(n)){ex={...ex,s:'2×8–15',bw:true,support:true};}
  return ex;}
-function getEffectiveDay(pid,idx){const p=PROGRAMS[pid],base=p.days[idx],c=dayCustomization(pid,idx);const kept=base.ex.map((e,i)=>({...e,_id:'base:'+i,_base:true})).filter(e=>!c.removed.includes(e._id));const added=(c.added||[]).map(e=>({...e,_custom:true}));return{...base,ex:[...kept,...added]};}
+function getEffectiveDay(pid,idx){const p=PROGRAMS[pid],base=p.days[idx],c=dayCustomization(pid,idx);
+ const items=base.ex.map(e=>({...e,_id:'b:'+e.n,_base:true})).filter(e=>!c.removed.includes(e._id)).concat((c.added||[]).map(e=>({...e,_custom:true})));
+ const ord=(S.dayOrder&&S.dayOrder[dayCustomKey(pid,idx)])||[];
+ const rank=(e,i)=>{const o=ord.indexOf(e._id);return o<0?100000+i:o;};
+ const body=items.map((e,i)=>({e,r:rank(e,i)})).filter(x=>!x.e.trackOnly).sort((a,b)=>a.r-b.r).map(x=>x.e);
+ const tail=items.filter(e=>e.trackOnly);
+ return{...base,ex:[...body,...tail]};}
+function moveExercise(si,dir){const slot=curSlots[si];if(!slot||slot.kind!=='prog'||slot.ex.trackOnly)return;const day=curDay(),ids=day.ex.filter(e=>!e.trackOnly).map(e=>e._id),i=ids.indexOf(slot.ex._id);if(i<0)return;let j=dir==='top'?0:i+dir;if(j<0||j>=ids.length||j===i)return;const [it]=ids.splice(i,1);ids.splice(j,0,it);S.dayOrder[dayCustomKey(curProg,curDayIdx)]=ids;variantMap=initVariantMap(curDay(),{});if(S.cur)S.cur.variantMap={...variantMap};persist();renderExercises(curDay());const nsi=curSlots.findIndex(s=>s.kind==='prog'&&s.ex._id===it);openMap={};if(nsi>=0){openMap[nsi]=true;renderExercises(curDay());document.getElementById('ex'+nsi)?.scrollIntoView({behavior:'smooth',block:'center'});}toast(dir==='top'?'Ən başa qoyuldu':'Sıra yadda saxlanıldı');}
 function removeProgramDefault(si){const slot=curSlots[si];if(!slot||slot.kind!=='prog')return;const ex=slot.ex,name=slotName(si),c=dayCustomization(curProg,curDayIdx);if(!confirm('Bu hərəkət bu günün default siyahısından silinsin? Tarixçə silinməyəcək.'))return;if(ex._custom){c.added=(c.added||[]).filter(x=>x._id!==ex._id);}else if(!c.removed.includes(ex._id))c.removed.push(ex._id);delete sessionData[name];sessionExtras.delete(name);S.extraBySession[sessionKey]=[...sessionExtras];variantMap=initVariantMap(curDay(),{});openMap={};persist();renderExercises(curDay());toast('Defaultdan silindi');}
 function makeExtraDefault(si){const slot=curSlots[si];if(!slot||slot.kind!=='extra')return;const name=slot.name,c=dayCustomization(curProg,curDayIdx);if((c.added||[]).some(x=>sameExerciseLoose(x.n,name)))return toast('Artıq defaultdur');c.added.push(presetFor(name));sessionExtras.delete(name);S.extraBySession[sessionKey]=[...sessionExtras];variantMap=initVariantMap(curDay(),{});openMap={};persist();renderExercises(curDay());toast('Bu gün üçün default edildi');}
-function restoreBaseDefault(id){const c=dayCustomization(curProg,curDayIdx);c.removed=c.removed.filter(x=>x!==id);variantMap=initVariantMap(curDay(),{});persist();renderExercises(curDay());toast('Default geri qaytarıldı');}
-function renderRestoreBox(){const c=dayCustomization(curProg,curDayIdx),base=PROGRAMS[curProg].days[curDayIdx];if(!c.removed.length)return'';const buttons=c.removed.map(id=>{const i=+id.split(':')[1],e=base.ex[i];return e?`<button onclick="restoreBaseDefault('${id}')">↶ ${esc(e.n)}</button>`:'';}).join('');return buttons?`<div class="restorebox"><div class="rtit">Silinmiş default hərəkətlər</div>${buttons}</div>`:'';}
+function restoreBaseDefault(ri){const c=dayCustomization(curProg,curDayIdx);c.removed.splice(ri,1);variantMap=initVariantMap(curDay(),{});persist();renderExercises(curDay());toast('Default geri qaytarıldı');}
+function renderRestoreBox(){const c=dayCustomization(curProg,curDayIdx),base=PROGRAMS[curProg].days[curDayIdx];if(!c.removed.length)return'';const buttons=c.removed.map((id,ri)=>{const e=base.ex.find(x=>'b:'+x.n===id);return e?`<button onclick="restoreBaseDefault(${ri})">↶ ${esc(e.n)}</button>`:'';}).join('');return buttons?`<div class="restorebox"><div class="rtit">Silinmiş default hərəkətlər</div>${buttons}</div>`:'';}
 function openProgram(pid){
  curProg=pid;const p=PROGRAMS[pid];document.getElementById('progTitle').textContent=p.title;
  const lastIdx=(pid in S.lastDay)?S.lastDay[pid]:null;
- const nextIdx=(lastIdx===null)?0:(lastIdx+1)%p.days.length;
+ const nextIdx=recommendedNextIdx(pid);
  const list=document.getElementById('dayList');list.innerHTML='';
  p.days.forEach((day,i)=>{const eff=getEffectiveDay(pid,i);let cls='day',tag='';
   if(i===lastIdx){cls+=' last';tag='<span class="statetag blue">SONUNCU</span>';}
@@ -811,7 +944,9 @@ function variantCoach(ex,current,si){const gid=ex.gid,g=VARIANT_GROUPS[gid];if(!
 function initVariantMap(day,saved={}){const map={...saved};day.ex.forEach((ex,i)=>{if(!ex.gid)return;if(map[i])return;const keys=Object.keys(sessionData);const found=keys.find(n=>groupIdFor(n)===ex.gid);if(found){const chosen=canonicalVariant(ex.gid,found);if(chosen!==found&&!sessionData[chosen]){sessionData[chosen]=sessionData[found];delete sessionData[found];}map[i]=chosen;}else map[i]=recommendedVariant(ex);});return map;}
 function repRange(scheme){const m=(scheme||'').match(/(\d+)\s*[–\-]\s*(\d+)/);if(m)return[+m[1],+m[2]];const m2=(scheme||'').match(/×\s*(\d+)/);if(m2)return[+m2[1],+m2[1]];return[8,12];}
 function targetSetCount(scheme){const m=(scheme||'').match(/(\d+)(?:\s*[–\-]\s*(\d+))?\s*×/);if(!m)return 2;return +(m[2]||m[1]);}
-function incFor(name,W){const n=(name||'').toLowerCase();if(/lateral|raise/.test(n))return W<=10?1:2;if(/curl|pushdown|overhead|face pull|pallof|cable/.test(n))return 2.5;if(/leg press/.test(n))return W>=80?10:5;if(/machine|pec deck|pulldown|row|press/.test(n))return 5;return W<=30?2.5:5;}
+function getInc(name,W){const v=S.incPlan&&S.incPlan[exerciseKey(name)];return v?+v:incFor(name,W);}
+function setIncBySlot(si,v){const k=exerciseKey(slotName(si));if(v==='')delete S.incPlan[k];else S.incPlan[k]=+v;persist();renderExercises(curDay());toast(v===''?'Çəki addımı: avtomatik':'Çəki addımı: '+v+' kg (yadda qaldı)');}
+function incFor(name,W){const n=(name||'').toLowerCase();if(/lateral|raise/.test(n))return 2;if(/curl|pushdown|overhead|face pull|pallof|cable/.test(n))return 2.5;if(/leg press/.test(n))return W>=80?10:5;if(/machine|pec deck|pulldown|row|press/.test(n))return 5;return W<=30?2.5:5;}
 function suggestProg(exName,seed,scheme,bw,unit){
  const lp=lastPerf(exName),rng=repRange(scheme),lo=rng[0],hi=rng[1],target=targetSetCount(scheme);
  if(bw){const u=(unit==='san')?' san':' təkrar';if(!lp)return{text:`İlk dəfə — ${target} iş seti, formaya fokuslan.`,weight:0};
@@ -832,23 +967,24 @@ function suggestProg(exName,seed,scheme,bw,unit){
  if(weights.length===1){const W=weights[0],reps=valid.map(s=>+s.r),minR=Math.min(...reps),totalR=reps.reduce((a,b)=>a+b,0);recW=W;
   const stackMax=/seated machine chest press/.test((exName||'').toLowerCase())&&W>=85;
   if(stackMax&&count>=target&&minR>=15){recW=W;if(minR>=18)rec=`Bu aparatda stack maksimumu 85kg-dır. 85kg ilə hər iki set 18–20 təmiz təkrara çatıbsa artıq plate-loaded chest press, flat/slight-incline Smith və ya Flat DB Press-ə keçmək daha məntiqlidir.`;else rec=`Stack maksimumu 85kg-dır. Çəkini artıra bilmədiyin üçün 85kg-da ${target} seti 15–20 təkrar aralığında progres etdir; sonra hərəkəti dəyiş.`;}
-  else if(count>=target&&minR>=hi){recW=+(W+incFor(exName,W)).toFixed(1);rec=`${target} əsas setin hamısı ${hi}+ oldu → ${recW}kg ilə ${target} iş seti, ${lo}–${lo+1} təkrar hədəflə.`;}
+  else if(count>=target&&minR>=hi){recW=+(W+getInc(exName,W)).toFixed(2);rec=`${target} əsas setin hamısı ${hi}+ oldu → ${recW}kg ilə ${target} iş seti, ${lo}–${lo+1} təkrar hədəflə.`;}
   else{const nextTotal=totalR+1;const targetVol=Math.round(W*nextTotal);rec=`Çəki qalsın (${W}kg). ${target} iş seti et; əvvəlki ${totalR} ümumi təkrarı ən az ${nextTotal}-ə qaldırmağa çalış (eyni çəkidə təxmini ${targetVol.toLocaleString('az')} kg+ həcm).`;}
  }else{
   const candidates=valid.filter(s=>(+s.r||0)>=lo),base=candidates.length?candidates.sort((a,b)=>(+b.w)-(+a.w))[0]:valid.slice().sort((a,b)=>(+b.r)-(+a.r))[0];recW=+base.w||seed||0;
   rec=`Keçən dəfə iş setlərində çəkilər qarışıq olub. Bu dəfə ${target} iş setini mümkün qədər ${recW}kg ilə et; hədəf ${lo}–${hi} təkrar. Sonra həm reps, həm də həcmi aydın müqayisə etmək olacaq.`;
  }
- return{text:`Keçən məşq: ${count} iş seti — ${desc}. Ümumi həcm: ${vol.toLocaleString('az')} kg.${setNote} ${rec}`,weight:recW};
+ return{text:`Keçən məşq: ${count} iş seti — ${desc}. Ümumi həcm: ${vol.toLocaleString('az')} kg.${setNote} ${rec}${rirNote(valid)}`,weight:recW};
 }
+function rirNote(sets){const r=sets.map(s=>s.rir).filter(v=>v!==''&&v!=null).map(Number);if(r.length&&Math.min(...r)>=3)return' ⚠️ Keçən dəfə bütün setlərdə RIR 3+ idi — setlər uğursuzluğa uzaq qalıb. Bu dəfə RIR 0–2-yə çatana qədər təkrar et və ya çəkini artır.';return'';}
 function exerciseWhy(name){const n=(name||'').toLowerCase();
  if(/back extension/.test(n))return'Bel və posterior-chain dözümlülüyü üçün dəstək hərəkətidir. Onurğanı həddən artıq arxaya bükmə; bədəni düz xəttə gətir və RIR 3 civarında saxla. Bu, lordozu “müalicə edən” tək hərəkət deyil.';
  if(/hanging knee|leg raise/.test(n))return'Qarın və çanaq nəzarəti üçündür. Ayaqları sadəcə yellətmə; yuxarıda çanağı yüngül içəri bükərək qarını sıx. Bu da lordoz üçün təkbaşına düzəldici hərəkət deyil.';
  if(/stretch \/ mobility/.test(n))return'Məşqin sonunda 3–5 dəqiqə rahat mobility/stretch üçündür. Ağrıya girmədən sinə/ön çiyin, hip-flexor və thoracic mobility-yə fokuslan.';
- if(/lateral raise/.test(n))return'Orta deltoidi böyüdür və çiyini vizual olaraq enliləşdirir. Vaxt və bərpa üçün 2 keyfiyyətli iş seti saxlanır.';
- if(/face pull/.test(n))return'Arxa çiyin, xarici rotatorlar və skapula ətrafı əzələlər üçün dəstəkdir. 15–20 təkrar, orta/yüngül çəki və nəzarətli forma burada ağır çəkidən daha vacibdir.';
+ if(/lateral raise/.test(n))return'Orta deltoidi böyüdür və çiyini vizual olaraq enliləşdirir — başı nisbətən kiçik göstərən əsas əzələ. Prioritet olduğu üçün həftədə 3+4 set.';
+ if(/face pull/.test(n))return'Arxa çiyin, xarici rotatorlar və skapula ətrafı əzələlər üçündür — çiyinlərin qabağa düşməməsi və açıq sinə görünüşü üçün dəstək. Qaməti təkbaşına “düzəltmir”, amma iki upper günündə saxlanılır ki, lower buraxılanda da itməsin. 15–20 təkrar, nəzarətli forma.';
  if(/reverse pec deck|rear delt fly/.test(n))return'Arxa deltoidi birbaşa işləyir. Face Pull ilə birlikdə çiyin arxası və skapular balansı dəstəkləyir.';
  if(/row/.test(n))return'Üfüqi dartış middle-back/rhomboid/lat və skapula nəzarətini gücləndirir. Qamət üçün ağırlaşdırmaqdan çox tam nəzarətli 10–15 təkrar və progres vacibdir.';
- if(/pull-up|turnik/.test(n))return'Şaquli dartışdır. Bədən çəkisi ilə 2 keyfiyyətli setdə 10–12 təkrara çatdıqdan sonra əlavə çəkiyə keçmək məntiqlidir.';
+ if(/pull-up|turnik/.test(n))return'Şaquli dartışdır: lat-ları, yəni kürəyin enini işləyir (V-forma). Həftədə bir dəfə 3 set + iki dəfə row kifayətdir, çünki row da lat-ları xeyli işlədir. Bütün setlərdə 12 təkrara çatanda əlavə çəkiyə keç.';
  if(/pulldown/.test(n))return'Lat və üst kürək üçün şaquli dartışdır. Oturacaq nahiyəsində narahatlıq verirsə, ağrıya baxmayaraq məcbur etmək əvəzinə pull-up kimi rahat variant seç.';
  if(/incline/.test(n))return'Üst sinə prioritetidir. Üst sinə doluluğunu artırmağa kömək edir, amma sinənin sümük/əzələ yapışma formasını dəyişmir.';
  if(/^pec deck/.test(n))return'Sinəyə adduksiya və əlavə hipertrofiya stimulu verir. “İç sinə” ayrıca əzələ deyil; sinə xətti ümumi pec inkişafı, yağ faizi və anatomiyadan asılıdır.';
@@ -856,27 +992,33 @@ function exerciseWhy(name){const n=(name||'').toLowerCase();
  if(/hamstring|romanian|leg curl|nordic|glute-ham/.test(n))return'Budun arxa hissəsini işləyir və yalnız leg press ilə yaranan ön-bud dominantlığını balanslayır.';
  if(/pallof|dead bug|bird dog|plank/.test(n))return'Core sabitliyi üçündür; məqsəd beli çox bükmək yox, gövdəni müqavimətə qarşı stabil saxlamaqdır.';
  if(/overhead cable triceps|single-arm overhead cable/.test(n))return'Triceps long head-i uzun vəziyyətdə yükləyir. Dumbbell versiyası səndə biləyə narahatlıq verdiyi üçün kabel variantı seçilib; biləyi neytral saxla.';
- if(/triceps/.test(n)||/dips/.test(n))return'Qol həcminin böyük hissəsinə triceps töhfə verir. 2 keyfiyyətli set vaxt/bərpa balansı üçün kifayətdir.';
- if(/incline dumbbell curl/.test(n))return'Biceps-i uzanmış mövqedə yükləyən güclü seçimdir. 2 direct set + həftəlik pull/row yükü sənin vaxt limitində kifayətdir.';
+ if(/triceps/.test(n)||/dips/.test(n))return'Qol həcminin böyük hissəsinə triceps töhfə verir. Qollar prioritet olduğu üçün 3 set, biceps ilə superset — vaxta qənaət edir.';
+ if(/incline dumbbell curl/.test(n))return'Biceps-i uzanmış mövqedə yükləyən güclü seçimdir. 3 set (triceps ilə superset) + turnik/row-dan gələn dolayı yük.';
  if(/curl/.test(n))return'Biceps üçün stabil progres vacibdir. Hammer Curl bicepslə yanaşı brachioradialis/ön qol qalınlığına da kömək edir.';
  return'Bu hərəkət proqramdakı əzələ balansı, qamət dəstəyi və ölçülə bilən progres məqsədinə xidmət edir.';
 }
 /* ---------- WORKOUT ---------- */
 let sessionKey=null,sessionData={},openMap={},_ac=null,variantMap={},curSlots=[],sessionExtras=new Set();
-function ensureAudio(){try{_ac=_ac||new (window.AudioContext||window.webkitAudioContext)();if(_ac.state==='suspended')_ac.resume();}catch(e){}}
+function applyAudioSession(){try{if(navigator.audioSession)navigator.audioSession.type=(S.settings&&S.settings.loudAlarm===false)?'auto':'playback';}catch(e){}}
+function ensureAudio(){try{applyAudioSession();_ac=_ac||new (window.AudioContext||window.webkitAudioContext)();if(_ac.state==='suspended')_ac.resume();}catch(e){}}
 function saveDraft(){const clean={};Object.keys(sessionData).forEach(n=>{const arr=sessionData[n].filter(s=>s.w!==''&&s.w!=null&&s.r!==''&&s.r!=null);if(arr.length)clean[n]=arr;});if(Object.keys(clean).length){S.logs[sessionKey]=clean;Object.keys(clean).forEach(n=>{const work=clean[n].filter(isWorkSet);if(work.length)S.weights[exerciseKey(n)]=+work[work.length-1].w;});}else delete S.logs[sessionKey];S.extraBySession[sessionKey]=[...sessionExtras];recomputeLast();persist();}
 let wakeLock=null;async function requestWakeLock(){try{if('wakeLock' in navigator&&!document.hidden){wakeLock=await navigator.wakeLock.request('screen');}}catch(e){}}function releaseWakeLock(){try{if(wakeLock){wakeLock.release();wakeLock=null;}}catch(e){}}
 function openWorkout(pid,idx){curProg=pid;curDayIdx=idx;cameFrom='program';openMap={};const p=PROGRAMS[pid],day=getEffectiveDay(pid,idx),d=todayObj();curDateIso=isoDate(d);sessionKey=pid+'|'+day.id+'|'+curDateIso;sessionData=S.logs[sessionKey]?JSON.parse(JSON.stringify(S.logs[sessionKey])):{};sessionExtras=new Set(S.extraBySession[sessionKey]||[]);variantMap=initVariantMap(day,{});S.cur={prog:pid,dayIdx:idx,dateIso:curDateIso,restEndTs:0,restEx:null,restPlanned:0,variantMap:{...variantMap}};persist();requestWakeLock();document.getElementById('wkTitleTop').textContent=p.title;document.getElementById('wkDayName').textContent=day.name;document.getElementById('wkProgName').textContent=p.title;document.getElementById('wkDate').textContent=fmtShort(d)+' '+d.getFullYear();renderPreviousExtrasNotice();renderExercises(day);document.getElementById('finishBtn').classList.add('show');show('workout');}
-function repsOptions(sel,unit){const vals=(unit==='san')?[10,15,20,25,30,35,40,45,50,60,90,120,180,240,300]:[3,4,5,6,7,8,9,10,11,12,13,14,15,16,18,20,25,30];let o=`<option value="">${unit==='san'?'san':'təkr'}</option>`;vals.forEach(r=>o+=`<option value="${r}" ${(+sel===r)?'selected':''}>${r}</option>`);return o;}
+function repsOptions(sel,unit){const vals=(unit==='san')?[10,15,20,25,30,35,40,45,50,60,75,90,120,150,180,240,300]:[...Array.from({length:30},(_,i)=>i+1),35,40,45,50];let o=`<option value="">${unit==='san'?'san':'təkr'}</option>`;vals.forEach(r=>o+=`<option value="${r}" ${(+sel===r)?'selected':''}>${r}</option>`);return o;}
 function rirOptions(sel){let o='<option value="">RIR</option>';[0,1,2,3,4,5].forEach(r=>o+=`<option value="${r}" ${String(sel)===String(r)?'selected':''}>${r}</option>`);return o;}
-function defaultRest(exName,scheme){const n=(exName||'').toLowerCase();if(/stretch|wall slide|dead bug|bird dog|plank|bridge|face pull|rear delt/.test(n))return 60;if(/5[–-]7|leg press|bench|barbell|pulldown|row|romanian|machine chest/.test((scheme||'')+' '+n))return 120;return 90;}
-function getRestPlan(name,ex){return +(S.restPlan[exerciseKey(name)]||S.restPlan[name]||defaultRest(name,ex.s));}function setRestPlan(name,v){S.restPlan[exerciseKey(name)]=+v;persist();}function setRestPlanBySlot(si,v){setRestPlan(slotName(si),v);}function saveExerciseNote(name,v){S.exerciseNotes[exerciseKey(name)]=v;persist();}function saveExerciseNoteBySlot(si,v){saveExerciseNote(slotName(si),v);}
+function defaultRest(exName,scheme){const n=(exName||'').toLowerCase();
+ if(/stretch|wall slide|dead bug|bird dog|plank|bridge|pallof|hanging|leg raise|crunch/.test(n))return 60;
+ if(/face pull|rear delt|reverse pec/.test(n))return 75;
+ if(/incline smith|incline barbell|incline bench|machine press — heavy|pull-up|turnik|leg press|romanian|squat|deadlift/.test(n))return 150;
+ if(/chest press|machine press|dumbbell press|row|pulldown/.test(n))return 120;
+ return 90;}
+function getRestPlan(name,ex){return +(S.restPlan[exerciseKey(name)]||S.restPlan[name]||defaultRest(name,ex.s));}function setRestPlan(name,v){S.restPlan[exerciseKey(name)]=+v;persist();toast('Fasilə '+v+' san — növbəti məşqlərdə də belə qalacaq');const est=document.getElementById('wkEst');if(est)est.textContent='≈ '+estimateMinutes()+' dəq';}function setRestPlanBySlot(si,v){setRestPlan(slotName(si),v);}function saveExerciseNote(name,v){S.exerciseNotes[exerciseKey(name)]=v;persist();}function saveExerciseNoteBySlot(si,v){saveExerciseNote(slotName(si),v);}
 function getAltsForSlot(si){const slot=curSlots[si];if(!slot||slot.kind!=='prog'||!slot.ex.gid)return null;return VARIANT_GROUPS[slot.ex.gid]?.variants||null;}
-function effName(idx){const ex=curDay().ex[idx];return variantMap[idx]||ex.n;}function buildSlots(day){const slots=day.ex.map((ex,i)=>({kind:'prog',ex,idx:i}));const used=new Set(day.ex.map((ex,i)=>effName(i)));Object.keys(sessionData).forEach(n=>{if(!used.has(n))slots.push({kind:'extra',name:n});});return slots;}function slotName(si){const s=curSlots[si];return s.kind==='prog'?effName(s.idx):s.name;}function slotEx(si){const s=curSlots[si];if(s.kind!=='prog')return{bw:false,unit:null,w:null,s:'əlavə hərəkət'};const name=effName(s.idx),ex={...s.ex};if(/turnik|pull-up/.test((name||'').toLowerCase())&&!/weighted/.test((name||'').toLowerCase())){ex.bw=true;ex.w=null;}else if(ex.gid==='verticalPull'){ex.bw=false;}return ex;}
+function effName(idx){const ex=curDay().ex[idx];return variantMap[idx]||ex.n;}function buildSlots(day){const prog=day.ex.map((ex,i)=>({kind:'prog',ex,idx:i}));const used=new Set(day.ex.map((ex,i)=>effName(i)));const extras=[];Object.keys(sessionData).concat([...sessionExtras]).forEach(n=>{if(!used.has(n)&&!extras.some(x=>x.name===n))extras.push({kind:'extra',name:n});});return[...prog.filter(s=>!s.ex.trackOnly),...extras,...prog.filter(s=>s.ex.trackOnly)];}function slotName(si){const s=curSlots[si];return s.kind==='prog'?effName(s.idx):s.name;}function slotEx(si){const s=curSlots[si];if(s.kind!=='prog'){const pr=presetFor(s.name),sch=peekPlan().extras[s.name];return{n:s.name,bw:!!pr.bw,unit:pr.unit||null,w:null,s:sch||'əlavə hərəkət',tier:pr.tier||null,support:!!pr.support};}const name=effName(s.idx),ex={...s.ex};if(/turnik|pull-up/.test((name||'').toLowerCase())&&!/weighted/.test((name||'').toLowerCase())){ex.bw=true;ex.w=null;}else if(ex.gid==='verticalPull'){ex.bw=false;}return ex;}
 function renderExercises(day){
  const list=document.getElementById('exList');list.innerHTML='';curSlots=buildSlots(day);
  curSlots.forEach((slot,si)=>{
-  const isProg=slot.kind==='prog',ex=isProg?slotEx(si):{n:slot.name,s:'əlavə hərəkət',bw:false,unit:null,w:null,tier:tierForName(slot.name)},name=isProg?effName(slot.idx):slot.name,sets=sessionData[name]||[],sg=suggestProg(name,ex.w,ex.s,ex.bw,ex.unit);
+  const isProg=slot.kind==='prog',ex=slotEx(si),name=isProg?effName(slot.idx):slot.name,sets=sessionData[name]||[],boost=slotBoost(name),scheme=boostScheme(ex.s,boost),sg=suggestProg(name,ex.w,scheme,ex.bw,ex.unit);
   let vol=0,workCount=0,warmCount=0;sets.forEach(s=>{if(isWorkSet(s))vol+=(+s.w||0)*(+s.r||0);});
   const card=document.createElement('div');card.className='ex'+(openMap[si]?' open':'');card.id='ex'+si;const repCap=(ex.unit==='san')?'saniyə':'təkrar';let rows='';
   sets.forEach((s,j)=>{const warm=setType(s)==='warmup';if(warm)warmCount++;else workCount++;const lbl=warm?`<span class="setbadge warm">İ${warmCount}</span>`:`<span class="setbadge">${workCount}</span>`;const repField=`<div class="field"><span class="cap">${repCap}</span><select onchange="updSet(${si},${j},'r',this.value)">${repsOptions(s.r,ex.unit)}</select></div>`;const rirField=`<div class="field rirfield"><span class="cap">RIR</span><select onchange="updSet(${si},${j},'rir',this.value)">${rirOptions(s.rir)}</select></div>`;const actions=`<div class="setactions"><button class="donebtn ${s.done?'on':''}" onclick="toggleDone(${si},${j})">✓</button><button class="delset" onclick="delSet(${si},${j})">×</button></div>`;if(ex.bw)rows+=`<div class="setrow bw ${warm?'warmup':''} ${s.done?'done':''}"><div class="setno">${lbl}</div>${repField}${rirField}${actions}</div>`;else rows+=`<div class="setrow ${warm?'warmup':''} ${s.done?'done':''}"><div class="setno">${lbl}</div><div class="field"><span class="cap">kg</span><input type="number" inputmode="decimal" value="${s.w??''}" placeholder="${sg.weight??'kg'}" onchange="updSet(${si},${j},'w',this.value)"></div>${repField}${rirField}${actions}</div>`;});
@@ -884,11 +1026,19 @@ function renderExercises(day){
   const foot=ex.bw?`<span>${workCount} iş + ${warmCount} isinmə</span><span>${sets.length} set</span>`:`<span>İş həcmi: <b>${vol.toLocaleString('az')} kg</b></span><span>${workCount} iş + ${warmCount} isinmə</span>`;
   const tier=ex.tier||tierForName(name);const tierTag=tier?`<span class="tierchip">${esc(tier)}</span>`:'';
   const defaultCtl=isProg?`<div class="defaultactions"><button class="remove" onclick="removeProgramDefault(${si})">Defaultdan sil</button></div>`:`<div class="defaultactions"><button class="make" onclick="makeExtraDefault(${si})">Bu gün üçün default et</button><button class="remove" onclick="removeExtra(${si})">Hərəkəti sil</button></div>`;
-  card.innerHTML=`<div class="exhead" onclick="toggleEx(${si})"><div><div class="exname">${esc(name)}${tierTag}${ex.support?' <span style="font-size:9px;font-weight:800;color:var(--green);background:var(--green-soft);padding:3px 6px;border-radius:10px;margin-left:5px">DURUŞ</span>':''}</div><div class="exscheme">${ex.s}</div></div><div class="exright"><span class="exsets ${sets.length?'':'zero'}">${workCount} iş</span><span class="chev">›</span></div></div><div class="exbody">${variantSel}${rows}${sg.text?`<div class="suggest">💡 ${esc(sg.text)}</div>`:''}<div class="restpick">Fasilə: <select onchange="setRestPlanBySlot(${si},this.value)">${[60,75,90,120,150,180].map(v=>`<option value="${v}" ${getRestPlan(name,ex)===v?'selected':''}>${v} san</option>`).join('')}</select><span>✓ iş setindən sonra başlayır</span></div><details class="whybox"><summary>ⓘ Niyə bu hərəkət?</summary><div>${esc(exerciseWhy(name))}</div></details><textarea class="noteinput" placeholder="Texnika qeydi: oturacaq, tutuş, ağrı, forma..." onchange="saveExerciseNoteBySlot(${si},this.value)">${esc(S.exerciseNotes[exerciseKey(name)]||S.exerciseNotes[name]||'')}</textarea><div class="addsetrow"><button class="addwarm" onclick="addSet(${si},'warmup')">＋ İsinmə seti</button><button class="addset" style="margin:0" onclick="addSet(${si},'work')">＋ İş seti</button></div><div class="exfoot">${foot}</div>${defaultCtl}</div>`;
+  const ssTag=ex.ss?'<span class="sstag">SUPERSET</span>':'',boostTag=boost?`<span class="boosttag">+${boost} KOMP</span>`:'',planTag=(!isProg&&peekPlan().extras[name])?'<span class="boosttag">KOMP</span>':'';
+  const body=day.ex.filter(e=>!e.trackOnly),bpos=isProg?body.findIndex(e=>e._id===slot.ex._id):-1;
+  const ordRow=(isProg&&!ex.trackOnly&&body.length>1)?`<div class="ordrow"><button onclick="moveExercise(${si},'top')" ${bpos<=0?'disabled':''}>⇈ Ən başa</button><button onclick="moveExercise(${si},-1)" ${bpos<=0?'disabled':''}>↑ Yuxarı</button><button onclick="moveExercise(${si},1)" ${bpos>=body.length-1?'disabled':''}>↓ Aşağı</button></div>`:'';
+  const rp=getRestPlan(name,ex),restOpts=[...new Set([45,60,75,90,120,150,180,210,240,rp])].sort((a,b)=>a-b);
+  const lastW=sg.weight||ex.w||0,incSel=ex.bw?'':`<div class="restpick">Çəki addımı: <select onchange="setIncBySlot(${si},this.value)"><option value="">auto (${incFor(name,lastW)} kg)</option>${[1,1.25,2,2.5,4,5,10].map(v=>`<option value="${v}" ${(S.incPlan[exerciseKey(name)]==v)?'selected':''}>${v} kg</option>`).join('')}</select><span>zaldakı çəkilərə görə</span></div>`;
+  const ssNote=ex.ss?`<div class="coachhint">⚡ Superset: bu hərəkətin setindən sonra 20 san keçid, sonra cütünün setini et, ondan sonra tam fasilə.</div>`:'';
+  card.innerHTML=`<div class="exhead" onclick="toggleEx(${si})"><div><div class="exname">${esc(name)}${tierTag}${ssTag}${boostTag}${planTag}${ex.support?' <span style="font-size:9px;font-weight:800;color:var(--green);background:var(--green-soft);padding:3px 6px;border-radius:10px;margin-left:5px">DURUŞ</span>':''}</div><div class="exscheme">${esc(scheme)}</div></div><div class="exright"><span class="exsets ${sets.length?'':'zero'}">${workCount} iş</span><span class="chev">›</span></div></div><div class="exbody">${ordRow}${variantSel}${ssNote}${rows}${sg.text?`<div class="suggest">💡 ${esc(sg.text)}</div>`:''}<div class="restpick">Default fasilə: <select onchange="setRestPlanBySlot(${si},this.value)">${restOpts.map(v=>`<option value="${v}" ${rp===v?'selected':''}>${v} san</option>`).join('')}</select><span>yadda qalır</span></div>${incSel}<details class="whybox"><summary>ⓘ Niyə bu hərəkət?</summary><div>${esc(exerciseWhy(name))}</div></details><textarea class="noteinput" placeholder="Texnika qeydi: oturacaq, tutuş, ağrı, forma..." onchange="saveExerciseNoteBySlot(${si},this.value)">${esc(S.exerciseNotes[exerciseKey(name)]||S.exerciseNotes[name]||'')}</textarea><div class="addsetrow"><button class="addwarm" onclick="addSet(${si},'warmup')">＋ İsinmə seti</button><button class="addset" style="margin:0" onclick="addSet(${si},'work')">＋ İş seti</button></div><div class="exfoot">${foot}</div>${defaultCtl}</div>`;
   list.appendChild(card);
  });
  const add=document.createElement('button');add.className='addex';add.textContent='＋ Başqa hərəkət əlavə et';add.onclick=addExercise;list.appendChild(add);
  const restore=renderRestoreBox();if(restore){const wrap=document.createElement('div');wrap.innerHTML=restore;list.appendChild(wrap.firstElementChild);}
+ const est=document.getElementById('wkEst');if(est)est.textContent='≈ '+estimateMinutes()+' dəq';
+ renderPlanCard();
 }
 function curDay(){return getEffectiveDay(curProg,curDayIdx);}function toggleEx(si){const el=document.getElementById('ex'+si),willOpen=!el.classList.contains('open');document.querySelectorAll('.ex').forEach(c=>c.classList.remove('open'));openMap={};if(willOpen){el.classList.add('open');openMap[si]=true;}}
 function changeVariant(si,name,forceBlock=false){const slot=curSlots[si];if(slot.kind!=='prog'||!slot.ex.gid)return;const gid=slot.ex.gid,g=VARIANT_GROUPS[gid],old=effName(slot.idx);if(old===name)return;if(g.block&&!forceBlock){const b=ensureBlock(gid,slot.ex.n);if(b.variant!==name&&!confirm(`Bu seçim yeni ${g.blockWeeks} həftəlik ${g.label} bloku başladacaq. Davam edilsin?`)){renderExercises(curDay());return;}}if(sessionData[old]){if(sessionData[name]&&sessionData[name].length)sessionData[name]=sessionData[name].concat(sessionData[old]);else sessionData[name]=sessionData[old];delete sessionData[old];}variantMap[slot.idx]=name;if(g.block)S.blocks[gid]={variant:name,startDate:isoDate(todayObj())};else S.variantPrefs[gid]=name;if(S.cur)S.cur.variantMap={...variantMap};openMap={};openMap[si]=true;saveDraft();renderExercises(curDay());}
@@ -905,9 +1055,9 @@ function confirmAddExercise(){const name=document.getElementById('addExerciseInp
 function quickAddExtra(name){if(!sessionData[name])sessionData[name]=[];sessionExtras.add(name);S.extraBySession[sessionKey]=[...sessionExtras];persist();renderExercises(curDay());const idx=curSlots.findIndex(s=>s.kind==='extra'&&s.name===name);if(idx>=0){openMap={};openMap[idx]=true;renderExercises(curDay());document.getElementById('ex'+idx)?.scrollIntoView({behavior:'smooth',block:'center'});}toast('Əlavə edildi: '+name);}
 function removeExtra(si){const name=slotName(si);if(!confirm('Bu əlavə hərəkət silinsin?'))return;delete sessionData[name];sessionExtras.delete(name);S.extraBySession[sessionKey]=[...sessionExtras];saveDraft();renderExercises(curDay());}
 function latestPreviousSessionKey(){const keys=Object.keys(S.logs).filter(k=>k!==sessionKey&&!k.startsWith('core|')).sort((a,b)=>{const da=a.split('|')[2],db=b.split('|')[2];return da===db?a.localeCompare(b):da.localeCompare(db);});return keys.length?keys[keys.length-1]:null;}
-function renderPreviousExtrasNotice(){const box=document.getElementById('prevExtraNotice');if(!box)return;const k=latestPreviousSessionKey(),extras=k?(S.extraBySession[k]||[]):[];if(!extras.length){box.innerHTML='';return;}box.innerHTML=`<div class="coachcard"><div class="ct">Keçən məşqdən əlavə hərəkət</div><div class="cb">Keçən dəfə proqramdan əlavə bunları etmisən: <b>${extras.map(esc).join(', ')}</b>. Lazımdırsa bir kliklə bu günə də əlavə et.<div class="notice-actions">${extras.map(n=>`<button onclick="quickAddExtra(decodeURIComponent('${encodeURIComponent(n)}'))">＋ ${esc(n)}</button>`).join('')}</div></div></div>`;}
+function renderPreviousExtrasNotice(){const box=document.getElementById('prevExtraNotice');if(!box)return;const k=latestPreviousSessionKey(),planned=k&&S.sessionPlan[k]?Object.keys(S.sessionPlan[k].extras||{}):[],extras=k?(S.extraBySession[k]||[]).filter(n=>!planned.includes(n)):[];if(!extras.length){box.innerHTML='';return;}box.innerHTML=`<div class="coachcard"><div class="ct">Keçən məşqdən əlavə hərəkət</div><div class="cb">Keçən dəfə proqramdan əlavə bunları etmisən: <b>${extras.map(esc).join(', ')}</b>. Lazımdırsa bir kliklə bu günə də əlavə et.<div class="notice-actions">${extras.map(n=>`<button onclick="quickAddExtra(decodeURIComponent('${encodeURIComponent(n)}'))">＋ ${esc(n)}</button>`).join('')}</div></div></div>`;}
 function addSet(si,type='work'){ensureAudio();const name=slotName(si),ex=slotEx(si);if(!sessionData[name])sessionData[name]=[];const arr=sessionData[name],prev=arr.filter(s=>setType(s)===type).slice(-1)[0],sg=suggestProg(name,ex.w,ex.s,ex.bw,ex.unit);let w='';if(!ex.bw){if(prev)w=prev.w;else if(type==='work')w=sg.weight??'';}arr.push({w:ex.bw?0:w,r:prev?prev.r:'',rir:type==='work'?(prev?prev.rir:''):'',done:false,type});openMap={};openMap[si]=true;saveDraft();renderExercises(curDay());}
-function toggleDone(si,j){const name=slotName(si),ex=slotEx(si),set=sessionData[name]?.[j];if(!set)return;if(set.r===''||set.r==null){toast('Əvvəl təkrarı/saniyəni yaz');return;}if(!ex.bw&&(set.w===''||set.w==null)){toast('Əvvəl çəkini yaz');return;}set.done=!set.done;if(set.done)startRest(setType(set)==='warmup'?Math.min(60,getRestPlan(name,ex)):getRestPlan(name,ex),si);else stopRest();openMap={};openMap[si]=true;saveDraft();renderExercises(curDay());}
+function toggleDone(si,j){const name=slotName(si),ex=slotEx(si),set=sessionData[name]?.[j];if(!set)return;if(set.r===''||set.r==null){toast('Əvvəl təkrarı/saniyəni yaz');return;}if(!ex.bw&&(set.w===''||set.w==null)){toast('Əvvəl çəkini yaz');return;}set.done=!set.done;if(set.done){if(setType(set)==='warmup')startRest(Math.min(60,getRestPlan(name,ex)),si);else{const partner=supersetPartnerAfter(si);if(partner!=null)startRest(20,si,'KEÇİD → '+slotName(partner));else startRest(getRestPlan(name,ex),si);}}else stopRest();openMap={};openMap[si]=true;saveDraft();renderExercises(curDay());}
 function updSet(si,j,k,v){const name=slotName(si);if(sessionData[name]?.[j])sessionData[name][j][k]=(v===''?'':+v);saveDraft();const card=document.getElementById('ex'+si);let vol=0;(sessionData[name]||[]).filter(isWorkSet).forEach(s=>vol+=(+s.w||0)*(+s.r||0));const f=card?.querySelector('.exfoot b');if(f)f.textContent=vol.toLocaleString('az')+' kg';}
 function delSet(si,j){const name=slotName(si);if(sessionData[name]){sessionData[name].splice(j,1);if(!sessionData[name].length)delete sessionData[name];}openMap={};openMap[si]=true;saveDraft();renderExercises(curDay());}
 function finishWorkout(){const clean={};Object.keys(sessionData).forEach(n=>{const arr=sessionData[n].filter(s=>s.w!==''&&s.w!=null&&s.r!==''&&s.r!=null).map(s=>({...s,type:setType(s),done:true}));if(arr.length)clean[n]=arr;});if(!Object.keys(clean).length){if(S.logs[sessionKey]){delete S.logs[sessionKey];delete S.extraBySession[sessionKey];recomputeLast();persist();document.getElementById('finishBtn').classList.remove('show');stopRest();toast('Gün boşaldı və silindi');setTimeout(()=>{show('home');renderHome();},600);return;}toast('Heç bir set qeyd olunmayıb');return;}S.logs[sessionKey]=clean;S.extraBySession[sessionKey]=[...sessionExtras];Object.keys(clean).forEach(n=>{const a=clean[n].filter(isWorkSet);if(a.length)S.weights[exerciseKey(n)]=+a[a.length-1].w;});if(curProg!=='core')S.active=curProg;S.cur=null;recomputeLast();persist();document.getElementById('finishBtn').classList.remove('show');stopRest();toast('✓ Yadda saxlanıldı');setTimeout(()=>{show('home');renderHome();},650);}
@@ -973,12 +1123,12 @@ function resetAll(){
 /* ---------- REST + ALARM (timestamp + WebAudio + watchdog) ---------- */
 let restInt=null,restTimeout=null,restEndTs=0,restExName=null,restPlanned=0,restNodes=[],alarmRep=null,alarmFired=false;
 function setCurRest(){if(S.cur){S.cur.restEndTs=restEndTs;S.cur.restEx=restExName;S.cur.restPlanned=restPlanned;persist();}}
-function startRest(sec,si){restPlanned=sec;restExName=(si!=null&&curSlots[si])?slotName(si):null;beginRest(Date.now()+sec*1000);}
+function startRest(sec,si,label){restPlanned=sec;restExName=(si!=null&&curSlots[si])?slotName(si):null;const l=document.getElementById('restLabel');if(l)l.textContent=label||'İSTİRAHƏT';beginRest(Date.now()+sec*1000);}
 function beginRest(endTs){restEndTs=endTs;alarmFired=false;setCurRest();const bar=document.getElementById('restBar');bar.classList.add('show');bar.classList.remove('ding','alarm');ensureAudio();scheduleAudioAlarm();scheduleWatchdog();paintRest();clearInterval(restInt);restInt=setInterval(tickRest,500);}
 function scheduleWatchdog(){clearTimeout(restTimeout);const ms=Math.max(0,restEndTs-Date.now());restTimeout=setTimeout(()=>{if(!alarmFired){alarmFired=true;fireAlarm();}},ms+50);}
 function tickRest(){const left=Math.ceil((restEndTs-Date.now())/1000);paintLeft(left);if(left<=0&&!alarmFired){alarmFired=true;fireAlarm();}}
 function addRest(s){restEndTs+=s*1000;restPlanned+=s;setCurRest();ensureAudio();scheduleAudioAlarm();scheduleWatchdog();paintRest();}
-function paintRest(){paintLeft(Math.ceil((restEndTs-Date.now())/1000));}function paintLeft(left){const m=Math.max(0,left);document.getElementById('restTime').textContent=alarmFired?'BİTDİ!':(String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));}
+function paintRest(){paintLeft(Math.ceil((restEndTs-Date.now())/1000));const e=document.getElementById('restEnd');if(e&&restEndTs){const d=new Date(restEndTs);e.textContent='bitir '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0');}}function paintLeft(left){const m=Math.max(0,left);document.getElementById('restTime').textContent=alarmFired?'BİTDİ!':(String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));}
 function stopRest(){clearInterval(restInt);clearTimeout(restTimeout);clearInterval(alarmRep);cancelAudioAlarm();alarmFired=false;restEndTs=0;if(restExName){S.rest[exerciseKey(restExName)]=restPlanned;}if(S.cur)S.cur.restEndTs=0;persist();document.getElementById('restBar').classList.remove('show','ding','alarm');}
 function fireAlarm(){if(restExName)S.rest[exerciseKey(restExName)]=restPlanned;if(S.cur)S.cur.restEndTs=0;persist();const bar=document.getElementById('restBar');bar.classList.add('alarm');document.getElementById('restTime').textContent='BİTDİ!';let n=0;doSignal();clearInterval(alarmRep);alarmRep=setInterval(()=>{n++;doSignal();if(n>=5)clearInterval(alarmRep);},1200);}
 function doSignal(){try{if(navigator.vibrate)navigator.vibrate([450,160,450,160,600]);}catch(e){}beepBurst();const fl=document.getElementById('flash');fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go');}
@@ -990,10 +1140,81 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){ensureAud
 window.addEventListener('focus',()=>{if(restEndTs&&!alarmFired&&Date.now()>=restEndTs){alarmFired=true;fireAlarm();}});
 
 /* ---------- BACKUP ---------- */
-function exportData(){S.version=APP_VERSION;S.meta.updatedAt=new Date().toISOString();const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');const u=URL.createObjectURL(blob);a.href=u;a.download='mesq-backup-v'+APP_VERSION+'-'+isoDate(todayObj())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);toast('JSON backup endirildi');}
-function normalizeImported(o){if(!o||typeof o!=='object'||!o.logs||typeof o.logs!=='object')throw new Error('invalid');const oldV=+o.version||0;o.lastDay=o.lastDay||{};o.weights=o.weights||{};o.rest=o.rest||{};o.restPlan=o.restPlan||{};o.exerciseNotes=o.exerciseNotes||{};o.blocks=o.blocks||{};o.variantPrefs=o.variantPrefs||{};o.extraBySession=o.extraBySession||{};o.customDays=o.customDays||{};o.meta=o.meta||{};Object.values(o.logs).forEach(log=>Object.values(log||{}).forEach(arr=>(arr||[]).forEach(s=>{if(!s.type)s.type='work';})));if(oldV<6){o.variantPrefs.verticalPull='Turnik (Pull-up — bodyweight)';o.variantPrefs.heavyPress='Incline Smith Press';o.variantPrefs.row='Seated Cable Row';if(!o.variantPrefs.volumePress)o.variantPrefs.volumePress='Incline Machine Press — Volume';if(!o.variantPrefs.hamstring||/romanian deadlift/i.test(o.variantPrefs.hamstring))o.variantPrefs.hamstring='DB Romanian Deadlift';if(o.blocks.triceps&&/overhead triceps extension/i.test(o.blocks.triceps.variant||''))o.blocks.triceps={variant:'Overhead Cable Triceps Extension',startDate:isoDate(todayObj())};if(!o.exerciseNotes['tri-overhead-cable'])o.exerciseNotes['tri-overhead-cable']='Dumbbell overhead extension biləkdə narahatlıq verirdi. Kabel/rope ilə biləyi neytral saxla.';}o.version=APP_VERSION;if(!PROGRAMS[o.active]||o.active==='core')o.active='three';return o;}
+async function exportData(){S.version=APP_VERSION;S.meta.updatedAt=new Date().toISOString();const fname='mesq-backup-v'+APP_VERSION+'-'+isoDate(todayObj())+'.json';
+ const mark=()=>{S.meta.lastExport=new Date().toISOString();persist();renderBackupNag();};
+ const json=()=>JSON.stringify(S,null,2);
+ try{const file=new File([json()],fname,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Məşq backup'});mark();toast('Backup hazırdır ✓');return;}}catch(e){if(e&&e.name==='AbortError')return;}
+ const blob=new Blob([json()],{type:'application/json'});const a=document.createElement('a');const u=URL.createObjectURL(blob);a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);mark();toast('JSON backup endirildi');}
+function normalizeImported(o){if(!o||typeof o!=='object'||!o.logs||typeof o.logs!=='object')throw new Error('invalid');const oldV=+o.version||0;o.lastDay=o.lastDay||{};o.weights=o.weights||{};o.rest=o.rest||{};o.restPlan=o.restPlan||{};o.exerciseNotes=o.exerciseNotes||{};o.blocks=o.blocks||{};o.variantPrefs=o.variantPrefs||{};o.extraBySession=o.extraBySession||{};o.customDays=o.customDays||{};o.meta=o.meta||{};Object.values(o.logs).forEach(log=>Object.values(log||{}).forEach(arr=>(arr||[]).forEach(s=>{if(!s.type)s.type='work';})));if(oldV<6){o.variantPrefs.verticalPull='Turnik (Pull-up — bodyweight)';o.variantPrefs.heavyPress='Incline Smith Press';o.variantPrefs.row='Seated Cable Row';if(!o.variantPrefs.volumePress)o.variantPrefs.volumePress='Incline Machine Press — Volume';if(!o.variantPrefs.hamstring||/romanian deadlift/i.test(o.variantPrefs.hamstring))o.variantPrefs.hamstring='DB Romanian Deadlift';if(o.blocks.triceps&&/overhead triceps extension/i.test(o.blocks.triceps.variant||''))o.blocks.triceps={variant:'Overhead Cable Triceps Extension',startDate:isoDate(todayObj())};if(!o.exerciseNotes['tri-overhead-cable'])o.exerciseNotes['tri-overhead-cable']='Dumbbell overhead extension biləkdə narahatlıq verirdi. Kabel/rope ilə biləyi neytral saxla.';}migrateV7(o);o.version=APP_VERSION;if(!PROGRAMS[o.active]||o.active==='core')o.active='three';return o;}
 function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=normalizeImported(JSON.parse(r.result));S=o;persist();recomputeLast();renderHome();toast('JSON backup bərpa olundu');}catch(e){toast('Etibarlı backup deyil');}};r.readAsText(f);inp.value='';}
 function restoreAutoBackup(){const b=Store.autoBackup();if(!b){toast('Avtomatik backup tapılmadı');return;}if(!confirm('Son avtomatik lokal backup bərpa edilsin? Cari vəziyyət də ehtiyat nüsxədə qalacaq.'))return;try{S=normalizeImported(b);persist();recomputeLast();renderHome();toast('Avtomatik backup bərpa olundu');}catch(e){toast('Backup zədəlidir');}}
+
+/* ---------- v7: WEEK TRACKER + COMPENSATION PLANNER ---------- */
+function peekPlan(){return (sessionKey&&S.sessionPlan[sessionKey])||{boost:{},extras:{}};}
+function curPlan(){if(!S.sessionPlan[sessionKey])S.sessionPlan[sessionKey]={boost:{},extras:{}};return S.sessionPlan[sessionKey];}
+function slotBoost(name){return +(peekPlan().boost[exerciseKey(name)]||0);}
+function boostScheme(s,b){if(!b)return s;return String(s).replace(/^(\d+)(?:\s*[–\-]\s*(\d+))?\s*×/,(m,a,c)=>((+(c||a))+b)+'×');}
+function supersetPartnerAfter(si){const ex=slotEx(si);if(!ex.ss)return null;const grp=curSlots.map((s,i)=>i).filter(i=>curSlots[i].kind==='prog'&&slotEx(i).ss===ex.ss);const pos=grp.indexOf(si);return(pos>=0&&pos<grp.length-1)?grp[pos+1]:null;}
+function estimateMinutes(){let sec=360;curSlots.forEach((slot,si)=>{const ex=slotEx(si),name=slotName(si);if(ex.trackOnly){sec+=240;return;}const n=targetSetCount(boostScheme(ex.s,slotBoost(name)));const rest=supersetPartnerAfter(si)!=null?20:getRestPlan(name,ex);sec+=n*(40+rest);});return Math.round(sec/60);}
+function weekStartIso(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return isoDate(x);}
+function weekEndIso(ws){const d=parseIso(ws);d.setDate(d.getDate()+6);return isoDate(d);}
+function weekKeys(ws){const we=weekEndIso(ws);return Object.keys(S.logs).filter(k=>{const dt=k.split('|')[2];return dt>=ws&&dt<=we&&Object.keys(S.logs[k]||{}).length;});}
+function weekSessionKeys(ws,exclude){return weekKeys(ws).filter(k=>k!==exclude&&!k.startsWith('core|'));}
+function weekPlanFor(ws){const v=+S.weekPlan[ws];if(v>=1&&v<=6)return v;const p=PROGRAMS[S.active];return p?p.days.length:3;}
+function setWeekPlan(n){const ws=weekStartIso(todayObj());S.weekPlan[ws]=n;persist();renderHome();toast('Bu həftə: '+n+' gün');}
+function muscleSets(keys){const m={};MUSCLES.forEach(x=>m[x.id]=0);keys.forEach(k=>{const log=S.logs[k]||{};Object.keys(log).forEach(n=>{const c=musclesFor(n),cnt=(log[n]||[]).filter(s=>isWorkSet(s)&&(+s.r||0)>0).length;Object.keys(c).forEach(mu=>{if(mu in m)m[mu]+=c[mu]*cnt;});});});return m;}
+function fmtN(v){return Math.abs(v-Math.round(v))<.01?String(Math.round(v)):v.toFixed(1);}
+function recommendedNextIdx(pid){const p=PROGRAMS[pid];const li=(pid in S.lastDay)?S.lastDay[pid]:null;let ni=(li===null)?0:(li+1)%p.days.length;
+ if(pid==='three'){const ws=weekStartIso(todayObj()),plan=weekPlanFor(ws),keys=weekSessionKeys(ws,null),doneIds=keys.filter(k=>k.startsWith('three|')).map(k=>k.split('|')[1]),rem=plan-keys.length;
+  if(rem>0&&(rem===1||plan<=2)){const pref=['1','3','2'].find(id=>!doneIds.includes(id));if(pref)ni=p.days.findIndex(d=>d.id===pref);}}
+ return ni;}
+function renderWeekCard(){const box=document.getElementById('weekCard');if(!box)return;const ws=weekStartIso(todayObj()),plan=weekPlanFor(ws),done=weekSessionKeys(ws,null).length,m=muscleSets(weekKeys(ws));
+ const opts=[...new Set([2,3,PROGRAMS[S.active]?PROGRAMS[S.active].days.length:3])].sort((a,b)=>a-b);
+ const rows=MUSCLES.map(x=>{const v=m[x.id],pct=Math.min(100,v/x.t*100),minPct=Math.min(100,x.min/x.t*100);return`<div class="mrow"><div class="mn">${esc(x.l)}</div><div class="mbar"><i class="${v>=x.min?'ok':''}" style="width:${pct}%"></i><b style="left:${minPct}%"></b></div><div class="mv">${fmtN(v)}/${x.t}</div></div>`;}).join('');
+ const rem=plan-done;const note=rem<=0?'Həftə planı tamamlandı ✓':rem===1?'Növbəti məşq bu həftənin <b>son məşqi</b>dir — açanda tətbiq çatışmayan setləri təklif edəcək.':`Qalan: <b>${rem}</b> məşq.`;
+ box.innerHTML=`<div class="weekcard"><div class="weekhead"><div><div class="wtl">${done}/${plan} məşq</div><div class="wsb">${fmtShort(parseIso(ws))} – ${fmtShort(parseIso(weekEndIso(ws)))}</div></div><div class="seg">${opts.map(n=>`<button class="${n===plan?'on':''}" onclick="setWeekPlan(${n})">${n} gün</button>`).join('')}</div></div>${rows}<div class="weeknote">Rəqəmlər effektiv iş setləridir (dolayı set = ½). Xətt = minimum, sağ rəqəm = hədəf. ${note}</div></div>`;}
+const COMP_EXTRA={chest:['Pec Deck','10–15'],side:['Cable Lateral Raise','12–20'],tri:['Triceps Rope Pushdown','10–15'],bi:['Cable Curl','8–15'],back:['Seated Cable Row','8–15'],rear:['Reverse Pec Deck','12–20'],quad:['Leg Press','10–15'],core:['Hanging Knee / Leg Raise','8–15']};
+const COMP_ORDER=['chest','side','tri','bi','back','rear','quad','core'];
+function isIsolationName(n){return /raise|curl|pushdown|extension|pec deck|fly|face pull/i.test(n)&&!/leg raise/i.test(n);}
+function computeCompensation(){const ws=weekStartIso(parseIso(curDateIso)),before=muscleSets(weekKeys(ws).filter(k=>k!==sessionKey)),have={...before};
+ const pl=peekPlan();curSlots.forEach((slot,si)=>{const ex=slotEx(si),name=slotName(si);if(ex.trackOnly)return;let n;if(slot.kind==='prog')n=targetSetCount(ex.s);else if(pl.extras[name])return;else n=Math.max(2,(sessionData[name]||[]).filter(isWorkSet).length);const c=musclesFor(name);Object.keys(c).forEach(mu=>{if(mu in have)have[mu]+=c[mu]*n;});});
+ const items=[];let budget=8;const names=new Set(curSlots.map((s,i)=>slotName(i)));
+ COMP_ORDER.forEach(mu=>{if(budget<=0)return;const M=MUSCLES.find(x=>x.id===mu);let gap=Math.ceil(M.min-have[mu]-1e-9);if(gap<=0)return;
+  if(mu==='quad'){const add=Math.min(gap>=2?3:2,budget);items.push({type:'extra',mu,name:'Leg Press',sets:add,range:'10–15'});budget-=add;names.add('Leg Press');return;}
+  curSlots.forEach((slot,si)=>{if(gap<=0||budget<=0||slot.kind!=='prog')return;const name=slotName(si),ex=slotEx(si);if(ex.trackOnly||(musclesFor(name)[mu]||0)<1)return;const add=Math.min(isIsolationName(name)?2:1,gap,budget);items.push({type:'boost',mu,name,add});gap-=add;budget-=add;});
+  if(gap>0&&budget>0){const [en,rg]=COMP_EXTRA[mu];if(!names.has(en)){const add=Math.min(Math.max(2,gap),3,budget);items.push({type:'extra',mu,name:en,sets:add,range:rg});budget-=add;names.add(en);}}});
+ const sets=items.reduce((a,x)=>a+(x.add||x.sets||0),0);return{items,sets,mins:Math.round(sets*2.2),before,have};}
+function quadDaysAgo(){let best='';Object.keys(S.logs).forEach(k=>{if(k===sessionKey)return;const dt=k.split('|')[2],log=S.logs[k]||{};if(Object.keys(log).some(n=>(musclesFor(n).quad||0)>0&&(log[n]||[]).some(s=>isWorkSet(s)&&(+s.r||0)>0))&&dt>best)best=dt;});if(!best)return null;return Math.round((parseIso(curDateIso)-parseIso(best))/86400000);}
+function muLabel(id){const m=MUSCLES.find(x=>x.id===id);return m?m.l:id;}
+function renderPlanCard(){const box=document.getElementById('planCard');if(!box)return;if(!sessionKey||curProg==='core'||curDateIso!==isoDate(todayObj())){box.innerHTML='';return;}
+ const ws=weekStartIso(parseIso(curDateIso)),plan=weekPlanFor(ws),doneBefore=weekSessionKeys(ws,sessionKey).length,isLast=doneBefore+1>=plan,pl=peekPlan(),applied=Object.keys(pl.boost).length||Object.keys(pl.extras).length;
+ if(applied){const list=Object.keys(pl.extras).map(n=>`<li>${esc(n)} — ${esc(pl.extras[n])}</li>`).join('')+curSlots.map((s,i)=>{const b=slotBoost(slotName(i));return(s.kind==='prog'&&b)?`<li>${esc(slotName(i))} +${b} set</li>`:'';}).join('');
+  box.innerHTML=`<div class="plancard"><div class="ct">✓ Kompensasiya əlavə olunub</div><div class="cb"><ul>${list}</ul>“KOMP” nişanlı hərəkətlərə bax. Təxmini müddət yuxarıda yeniləndi.</div><div class="planbtns"><button class="alt" onclick="cancelPlan()">Ləğv et</button></div></div>`;return;}
+ if(S.planDismiss[sessionKey]){box.innerHTML='';return;}
+ if(isLast){const c=computeCompensation();if(!c.items.length){box.innerHTML=`<div class="plancard info"><div class="ct">Bu həftənin son məşqi (${doneBefore+1}/${plan})</div><div class="cb">Bu məşqlə bütün əzələlər həftəlik minimuma çatır ✓ Əlavə lazım deyil.</div><div class="planbtns"><button class="alt" onclick="notLastSession()">Son məşq deyil</button></div></div>`;return;}
+  const li=c.items.map(x=>x.type==='boost'?`<li><b>${esc(x.name)}</b>: +${x.add} set <span style="color:var(--muted)">(${esc(muLabel(x.mu))})</span></li>`:`<li><b>${esc(x.name)}</b>: ${x.sets}×${x.range} əlavə <span style="color:var(--muted)">(${esc(muLabel(x.mu))})</span></li>`).join('');
+  const gaps=COMP_ORDER.filter(mu=>{const M=MUSCLES.find(x=>x.id===mu);return c.have[mu]<M.min;}).map(mu=>`${muLabel(mu)} ${fmtN(c.have[mu])}/${MUSCLES.find(x=>x.id===mu).min}`).join(', ');
+  box.innerHTML=`<div class="plancard"><div class="ct">Bu həftənin son məşqi (${doneBefore+1}/${plan}) — kompensasiya</div><div class="cb">Bu məşqdən sonra minimuma çatmayacaq: ${esc(gaps)}. Təklif (prioritet: sinə → çiyin → qol → kürək → ayaq):<ul>${li}</ul>+${c.sets} set, ≈ +${c.mins} dəq.</div><div class="planbtns"><button onclick="applyCompensation()">Əlavə et</button><button class="alt" onclick="dismissPlan()">Lazım deyil</button><button class="alt" onclick="notLastSession()">Son məşq deyil</button></div></div>`;return;}
+ const isUpper=!curSlots.some((s,i)=>(musclesFor(slotName(i)).quad||0)>0),qd=quadDaysAgo();
+ const mini=(isUpper&&(qd===null||qd>=7))?`<div class="cb" style="margin-top:8px">🦵 Son ayaq məşqi: <b>${qd===null?'qeyd yoxdur':qd+' gün əvvəl'}</b>. Bu həftə lower günü olmayacaqsa, mini-lower əlavə et (Leg Press 3 + Leg Extension 2, ≈ +10 dəq).</div>`:'';
+ box.innerHTML=`<div class="plancard info"><div class="ct">Bu həftə: ${doneBefore+1}-ci məşq (plan ${plan})</div><div class="cb">Bu həftə daha gələ bilməyəcəksənsə, bas — tətbiq çatışmayan setləri hesablayacaq.</div>${mini}<div class="planbtns"><button onclick="markLastSession()">Bu həftənin son məşqidir</button>${mini?'<button class="alt" onclick="applyMiniLower()">Mini-lower əlavə et</button>':''}<button class="alt" onclick="dismissPlan()">Gizlət</button></div></div>`;}
+function markLastSession(){const ws=weekStartIso(parseIso(curDateIso));S.weekPlan[ws]=weekSessionKeys(ws,sessionKey).length+1;persist();renderPlanCard();}
+function notLastSession(){const ws=weekStartIso(parseIso(curDateIso));S.weekPlan[ws]=Math.max(weekPlanFor(ws),weekSessionKeys(ws,sessionKey).length+2);persist();renderPlanCard();}
+function dismissPlan(){S.planDismiss[sessionKey]=true;persist();renderPlanCard();}
+function addPlannedExtra(name,scheme){const pl=curPlan();pl.extras[name]=scheme;if(!sessionData[name])sessionData[name]=[];sessionExtras.add(name);S.extraBySession[sessionKey]=[...sessionExtras];}
+function applyCompensation(){const c=computeCompensation();const pl=curPlan();c.items.forEach(x=>{if(x.type==='boost'){const k=exerciseKey(x.name);pl.boost[k]=(+pl.boost[k]||0)+x.add;}else addPlannedExtra(x.name,`${x.sets}×${x.range}`);});persist();renderExercises(curDay());window.scrollTo({top:0,behavior:'smooth'});toast('Kompensasiya əlavə olundu');}
+function applyMiniLower(){addPlannedExtra('Leg Press','3×10–15');addPlannedExtra('Leg Extension','2×10–15');persist();renderExercises(curDay());toast('Mini-lower əlavə olundu');}
+function cancelPlan(){const pl=peekPlan();Object.keys(pl.extras).forEach(n=>{if(!(sessionData[n]||[]).length){delete sessionData[n];sessionExtras.delete(n);}});delete S.sessionPlan[sessionKey];S.extraBySession[sessionKey]=[...sessionExtras];persist();renderExercises(curDay());toast('Kompensasiya ləğv olundu');}
+
+/* ---------- v7: iPhone timer, UI scale, backup helpers ---------- */
+function openPhoneTimer(sec){if(sec==null){sec=restEndTs?Math.ceil((restEndTs-Date.now())/1000):0;}if(!(sec>0)){toast('Aktiv fasilə yoxdur');return;}const name=(S.settings&&S.settings.shortcutName)||'Mesq Taymer';location.href='shortcuts://run-shortcut?name='+encodeURIComponent(name)+'&input=text&text='+sec;}
+const SCALES=[0.8,0.86,0.92,1,1.08,1.16];
+function currentScale(){const v=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-scale'))||0.92;return v;}
+function changeScale(d){const cur=currentScale();let i=SCALES.findIndex(x=>Math.abs(x-cur)<.005);if(i<0)i=2;i=Math.max(0,Math.min(SCALES.length-1,i+d));const v=SCALES[i];document.documentElement.style.setProperty('--ui-scale',v);try{localStorage.setItem('gym_ui_scale',String(v));}catch(e){}paintScale();}
+function paintScale(){const el=document.getElementById('scaleVal');if(el)el.textContent=Math.round(currentScale()*100)+'%';}
+function toggleLoudAlarm(on){if(!S.settings)S.settings={};S.settings.loudAlarm=!!on;persist();applyAudioSession();toast(on?'Səssiz rejimdə də səslənəcək':'Musiqi ilə qarışıq rejim');}
+function renderBackupNag(){const box=document.getElementById('backupNag');if(!box)return;const n=Object.keys(S.logs).length;if(!n){box.innerHTML='';return;}const le=S.meta.lastExport?new Date(S.meta.lastExport):null,days=le?Math.floor((Date.now()-le)/86400000):null;if(days!==null&&days<7){box.innerHTML='';return;}box.innerHTML=`<div class="nag">💾 Son backup: <b>${days===null?'heç vaxt':days+' gün əvvəl'}</b>. Tarixçən yalnız bu telefonda saxlanılır — telefon dəyişəndə və ya iOS məlumatı siləndə itməsin deyə həftədə bir dəfə iCloud-a backup et.<button onclick="exportData()">İndi backup et</button></div>`;}
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().then(g=>{S.meta.persisted=!!g;}).catch(()=>{});}catch(e){}
 
 /* ---------- TOAST ---------- */
 let tT=null;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),1600);}
