@@ -486,7 +486,7 @@ html[data-theme="dark"] .nag{background:#2b1d13;border-color:#7c4a22;color:#fdba
 
 <script>
 /* ---------- STORAGE (offline + two-copy local JSON recovery) ---------- */
-const APP_VERSION=7;
+const APP_VERSION=8;
 const Store=(()=>{let ok=false,mem={};try{localStorage.setItem('__t','1');localStorage.removeItem('__t');ok=true;}catch(e){ok=false;}
  const get=k=>{try{return ok?localStorage.getItem(k):(mem[k]||null);}catch(e){return mem[k]||null;}};
  const set=(k,v)=>{try{if(ok)localStorage.setItem(k,v);else mem[k]=v;}catch(e){mem[k]=v;}};
@@ -524,7 +524,7 @@ const PROGRAMS={
    {n:'Face Pull',s:'1–2×15–20 · A / qamət',w:50,support:true,tier:'A'},
    {n:'Hanging Knee / Leg Raise',s:'2×8–15 · A+',bw:true,support:true,tier:'A+'},
    {n:'Stretch / Mobility Finisher',s:'1×180–300 san',bw:true,unit:'san',trackOnly:true,support:true}]}]},
- three:{title:'3 Günlük',sub:'60–75 dəq · sinə/çiyin/qol prioriteti + qamət/core · həftə planına görə kompensasiya',days:[
+ three:{title:'3 Günlük',sub:'Upper → Upper → Lower · 60–75 dəq · 2 gün qalsa, ayaq kompensasiya ilə əlavə olunur',days:[
   {id:'1',name:'Gün 1 — UPPER Heavy',ex:[
    {n:'Incline Smith Press',gid:'heavyPress',s:'3×6–10 · S tier',w:40,tier:'S'},
    {n:'Seated Machine Chest Press',s:'2×8–15 · S tier',w:85,tier:'S'},
@@ -535,15 +535,7 @@ const PROGRAMS={
    {n:'Face Pull',s:'2×15–20 · A / qamət',w:50,support:true,tier:'A'},
    {n:'Hanging Knee / Leg Raise',s:'2×8–15 · A+',bw:true,support:true,tier:'A+'},
    {n:'Stretch / Mobility Finisher',s:'1×180–300 san',bw:true,unit:'san',trackOnly:true,support:true}]},
-  {id:'2',name:'Gün 2 — LOWER + Kürək / Qamət',ex:[
-   {n:'Leg Press',s:'3×10–15 · S tier',w:100,tier:'S'},
-   {n:'Leg Extension',s:'2×10–15 · A+',w:null,tier:'A+'},
-   {n:'DB Romanian Deadlift',gid:'hamstring',s:'3×8–12 · A+ · yalnız rahatdırsa',w:20,tier:'A+'},
-   {n:'Seated Cable Row',gid:'row',s:'3×8–15 · S tier',w:50,tier:'S'},
-   {n:'Reverse Pec Deck',gid:'rearDelt',s:'2×12–20 · S tier',w:40,tier:'S'},
-   {n:'Pallof Press',gid:'coreMove',s:'2×10–15 · A+',w:15,support:true,tier:'A+'},
-   {n:'Stretch / Mobility Finisher',s:'1×180–300 san',bw:true,unit:'san',trackOnly:true,support:true}]},
-  {id:'3',name:'Gün 3 — UPPER Volume',ex:[
+  {id:'3',name:'Gün 2 — UPPER Volume',ex:[
    {n:'Incline Machine Press — Volume',gid:'volumePress',s:'3×8–12 · S tier',w:null,tier:'S'},
    {n:'Pec Deck',s:'2×10–15 · S/A+',w:55,tier:'A+'},
    {n:'Seated Cable Row',gid:'row',s:'2×8–15 · S tier',w:50,tier:'S'},
@@ -552,6 +544,14 @@ const PROGRAMS={
    {n:'Hammer Curl',gid:'bicepsB',s:'3×8–15 · A',w:15,tier:'A',ss:'arms'},
    {n:'Face Pull',s:'2×15–20 · A / qamət',w:50,support:true,tier:'A'},
    {n:'Hanging Knee / Leg Raise',s:'2×8–15 · A+',bw:true,support:true,tier:'A+'},
+   {n:'Stretch / Mobility Finisher',s:'1×180–300 san',bw:true,unit:'san',trackOnly:true,support:true}]},
+  {id:'2',name:'Gün 3 — LOWER + Kürək / Qamət',ex:[
+   {n:'Leg Press',s:'3×10–15 · S tier',w:100,tier:'S'},
+   {n:'Leg Extension',s:'2×10–15 · A+',w:null,tier:'A+'},
+   {n:'DB Romanian Deadlift',gid:'hamstring',s:'3×8–12 · A+ · yalnız rahatdırsa',w:20,tier:'A+'},
+   {n:'Seated Cable Row',gid:'row',s:'3×8–15 · S tier',w:50,tier:'S'},
+   {n:'Reverse Pec Deck',gid:'rearDelt',s:'2×12–20 · S tier',w:40,tier:'S'},
+   {n:'Pallof Press',gid:'coreMove',s:'2×10–15 · A+',w:15,support:true,tier:'A+'},
    {n:'Stretch / Mobility Finisher',s:'1×180–300 san',bw:true,unit:'san',trackOnly:true,support:true}]}]},
  four:{title:'4 Günlük',sub:'Alternativ — əsas plan deyil',days:[
   {id:'1',name:'Gün 1 — Sinə + Triceps + Side Delt',ex:[{n:'Incline Smith Press',gid:'heavyPress',s:'3×6–10',w:40},{n:'Seated Machine Chest Press',s:'3×8–15',w:85},{n:'Lateral Raise',s:'3×12–20',w:12.5},{n:'Overhead Cable Triceps Extension',gid:'triceps',s:'2×10–15',w:null}]},
@@ -731,7 +731,7 @@ let S=Store.load()||{version:APP_VERSION,name:'Movlud',active:'three',lastDay:{}
 /* v6 base exercise order — used once to convert old index-based ids ('base:3') to name-based ids ('b:Lateral Raise') */
 const LEGACY_V6={"twice|A":["Incline Smith Press","Seated Machine Chest Press","Turnik (Pull-up — bodyweight)","Leg Press","Lateral Raise","Overhead Cable Triceps Extension","Incline Dumbbell Curl","Face Pull","Hanging Knee / Leg Raise","Stretch / Mobility Finisher"],"twice|B":["Incline Machine Press — Volume","Pec Deck","Seated Cable Row","DB Romanian Deadlift","Lateral Raise","Reverse Pec Deck","Triceps Rope Pushdown","Hammer Curl","Face Pull","Hanging Knee / Leg Raise","Stretch / Mobility Finisher"],"three|1":["Incline Smith Press","Seated Machine Chest Press","Turnik (Pull-up — bodyweight)","Lateral Raise","Overhead Cable Triceps Extension","Incline Dumbbell Curl","Face Pull","Hanging Knee / Leg Raise","Stretch / Mobility Finisher"],"three|2":["Leg Press","Leg Extension","DB Romanian Deadlift","Seated Cable Row","Reverse Pec Deck","Face Pull","Pallof Press","Stretch / Mobility Finisher"],"three|3":["Incline Machine Press — Volume","Pec Deck","Seated Cable Row","Lateral Raise","Triceps Rope Pushdown","Hammer Curl","Face Pull","Hanging Knee / Leg Raise","Stretch / Mobility Finisher"],"four|1":["Incline Smith Press","Seated Machine Chest Press","Lateral Raise","Overhead Cable Triceps Extension"],"four|2":["Turnik (Pull-up — bodyweight)","Seated Cable Row","Reverse Pec Deck","Face Pull"],"four|3":["Leg Press","Leg Extension","DB Romanian Deadlift","Pallof Press"],"four|4":["Lateral Raise","Incline Dumbbell Curl","Triceps Rope Pushdown"],"five|1":["Incline Smith Press","Seated Machine Chest Press"],"five|2":["Turnik (Pull-up — bodyweight)","Seated Cable Row","Reverse Pec Deck","Face Pull"],"five|3":["Incline Dumbbell Curl","Overhead Cable Triceps Extension","Lateral Raise"],"five|4":["Leg Press","Leg Extension","DB Romanian Deadlift","Pallof Press"],"five|5":["Incline Machine Press — Volume","Pec Deck","Lateral Raise"],"core|C1":["Hip Flexor Stretch (hər tərəf)","Glute Bridge","Pallof Press","Side Plank (hər tərəf)"],"core|C2":["Thoracic Extension (foam roller/bench)","Bird Dog","Face Pull","Reverse Pec Deck"]};
 function ensureV7Fields(o){['dayOrder','incPlan','weekPlan','sessionPlan','planDismiss'].forEach(k=>{if(!o[k]||typeof o[k]!=='object')o[k]={};});if(!o.meta)o.meta={};return o;}
-function migrateV7(o){const ver=+o.version||0;ensureV7Fields(o);if(ver<7&&o.customDays){Object.keys(o.customDays).forEach(k=>{const c=o.customDays[k],names=LEGACY_V6[k];if(!c||!Array.isArray(c.removed))return;c.removed=c.removed.map(id=>{const m=/^base:(\d+)$/.exec(id);return(m&&names&&names[+m[1]])?'b:'+names[+m[1]]:id;});});}return o;}
+function migrateV7(o){const ver=+o.version||0;if(ver&&ver<8){if(o.cur&&o.cur.prog==='three'){const m={0:0,1:2,2:1};o.cur.dayIdx=m[o.cur.dayIdx]??o.cur.dayIdx;o.cur.variantMap=null;}o._needRecompute=true;}ensureV7Fields(o);if(ver<7&&o.customDays){Object.keys(o.customDays).forEach(k=>{const c=o.customDays[k],names=LEGACY_V6[k];if(!c||!Array.isArray(c.removed))return;c.removed=c.removed.map(id=>{const m=/^base:(\d+)$/.exec(id);return(m&&names&&names[+m[1]])?'b:'+names[+m[1]]:id;});});}return o;}
 
 const LOADED_VERSION=+S.version||0;
 if(!S.lastDay)S.lastDay={};if(!S.weights)S.weights={};if(!S.logs)S.logs={};if(!S.rest)S.rest={};if(!S.restPlan)S.restPlan={};if(!S.exerciseNotes)S.exerciseNotes={};if(!S.meta)S.meta={};if(!S.blocks)S.blocks={};if(!S.variantPrefs)S.variantPrefs={};if(!S.extraBySession)S.extraBySession={};if(!S.customDays)S.customDays={};
@@ -746,7 +746,7 @@ if(LOADED_VERSION<6){
  if(!S.exerciseNotes['tri-overhead-cable'])S.exerciseNotes['tri-overhead-cable']='Dumbbell overhead extension biləkdə narahatlıq verirdi. Kabel/rope ilə biləyi neytral saxla.';
 }
 
-migrateV7(S);if(!S.settings)S.settings={};
+migrateV7(S);if(!S.settings)S.settings={};if(S._needRecompute){delete S._needRecompute;try{recomputeLast();}catch(e){}}
 S.version=APP_VERSION;
 function persist(){S.version=APP_VERSION;S.meta.updatedAt=new Date().toISOString();Store.save(S);paintBackupStatus();}
 function paintBackupStatus(){const el=document.getElementById('backupStatus');if(!el)return;const t=Store.backupTime();el.textContent='Avtomatik lokal JSON backup aktivdir'+(t?' · '+new Date(t).toLocaleString('az-AZ'):'');}
@@ -800,7 +800,7 @@ function latestProgramIso(pid){let best='';Object.keys(S.logs).forEach(k=>{const
 function setActive(pid){if(pid==='core')return;const prev=S.active;S.active=pid;if(pid==='twice'&&prev!=='twice'){const last=latestProgramIso('twice');if(last){const age=(todayObj()-parseIso(last))/86400000;if(age>21)delete S.lastDay.twice;}}persist();renderHome();toast('Aktiv: '+PROGRAMS[pid].title+(pid==='twice'?' · yeni 2 günlük həftə A-dan başlaya bilər':''));}
 function renderCoachSummary(){
  const box=document.getElementById('coachSummary');if(!box)return;const p=PROGRAMS[S.active]||PROGRAMS.three;const ni=recommendedNextIdx(S.active);const next=p.days[ni];const now=Date.now(),weekAgo=now-7*86400000;let w=0,c=0;Object.keys(S.logs).forEach(k=>{const dt=new Date(k.split('|')[2]+'T12:00:00').getTime();if(dt>=weekAgo){if(k.startsWith('core|'))c++;else w++;}});const arm=['triceps','biceps'].map(g=>{const b=S.blocks[g],vg=VARIANT_GROUPS[g];if(!b||!vg)return'';return `${vg.label}: ${esc(b.variant)} · həftə ${Math.min(blockWeek(b),vg.blockWeeks)}/${vg.blockWeeks}`;}).filter(Boolean).join('<br>');
- const rule=S.active==='twice'?'Bu həftə 2 dəfə gedirsənsə A→B et. 3 günlük data eyni hərəkət adları ilə paylaşılır.':'Həftə 3 gündürsə 1→2→3 davam et. Həftə 2 gün olacaqsa: iki upper günü (1 və 3) et, son məşqdə tətbiq ayaq və çatışmayan setləri əlavə edəcək.';
+ const rule=S.active==='twice'?'Bu həftə 2 dəfə gedirsənsə A→B et. 3 günlük data eyni hərəkət adları ilə paylaşılır.':'Sıra hər həftə: Upper Heavy → Upper Volume → Lower. 2-ci məşqdə tətbiq soruşacaq: bu həftə Lower olacaqmı? Olmayacaqsa, ayaq və çatışmayan setlər həmin məşqə əlavə olunur.';
  box.innerHTML=`<div class="coachcard"><div class="ct">Müəllim paneli</div><div class="cb">Növbəti əsas məşq: <b>${esc(next.name)}</b><br>Son 7 gün: <b>${w} ağırlıq</b>${c?` + ${c} core`:''}.<br>${arm?arm+'<br>':''}${rule}<br><b>Set qaydası:</b> prioritet əzələlər (sinə, yan çiyin, qollar) 3 set; dəstək hərəkətləri 2 set. Hər iş seti RIR 0–2 ilə bitməlidir. İsinmə setləri hesaba daxil deyil.</div></div>`;
 }
 function editName(){const n=prompt('Adını yaz:',S.name);if(n&&n.trim()){S.name=n.trim();persist();renderHome();}}
@@ -1145,8 +1145,8 @@ async function exportData(){S.version=APP_VERSION;S.meta.updatedAt=new Date().to
  const json=()=>JSON.stringify(S,null,2);
  try{const file=new File([json()],fname,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Məşq backup'});mark();toast('Backup hazırdır ✓');return;}}catch(e){if(e&&e.name==='AbortError')return;}
  const blob=new Blob([json()],{type:'application/json'});const a=document.createElement('a');const u=URL.createObjectURL(blob);a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);mark();toast('JSON backup endirildi');}
-function normalizeImported(o){if(!o||typeof o!=='object'||!o.logs||typeof o.logs!=='object')throw new Error('invalid');const oldV=+o.version||0;o.lastDay=o.lastDay||{};o.weights=o.weights||{};o.rest=o.rest||{};o.restPlan=o.restPlan||{};o.exerciseNotes=o.exerciseNotes||{};o.blocks=o.blocks||{};o.variantPrefs=o.variantPrefs||{};o.extraBySession=o.extraBySession||{};o.customDays=o.customDays||{};o.meta=o.meta||{};Object.values(o.logs).forEach(log=>Object.values(log||{}).forEach(arr=>(arr||[]).forEach(s=>{if(!s.type)s.type='work';})));if(oldV<6){o.variantPrefs.verticalPull='Turnik (Pull-up — bodyweight)';o.variantPrefs.heavyPress='Incline Smith Press';o.variantPrefs.row='Seated Cable Row';if(!o.variantPrefs.volumePress)o.variantPrefs.volumePress='Incline Machine Press — Volume';if(!o.variantPrefs.hamstring||/romanian deadlift/i.test(o.variantPrefs.hamstring))o.variantPrefs.hamstring='DB Romanian Deadlift';if(o.blocks.triceps&&/overhead triceps extension/i.test(o.blocks.triceps.variant||''))o.blocks.triceps={variant:'Overhead Cable Triceps Extension',startDate:isoDate(todayObj())};if(!o.exerciseNotes['tri-overhead-cable'])o.exerciseNotes['tri-overhead-cable']='Dumbbell overhead extension biləkdə narahatlıq verirdi. Kabel/rope ilə biləyi neytral saxla.';}migrateV7(o);o.version=APP_VERSION;if(!PROGRAMS[o.active]||o.active==='core')o.active='three';return o;}
-function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=normalizeImported(JSON.parse(r.result));S=o;persist();recomputeLast();renderHome();toast('JSON backup bərpa olundu');}catch(e){toast('Etibarlı backup deyil');}};r.readAsText(f);inp.value='';}
+function normalizeImported(o){if(!o||typeof o!=='object'||!o.logs||typeof o.logs!=='object')throw new Error('invalid');const oldV=+o.version||0;o.lastDay=o.lastDay||{};o.weights=o.weights||{};o.rest=o.rest||{};o.restPlan=o.restPlan||{};o.exerciseNotes=o.exerciseNotes||{};o.blocks=o.blocks||{};o.variantPrefs=o.variantPrefs||{};o.extraBySession=o.extraBySession||{};o.customDays=o.customDays||{};o.meta=o.meta||{};Object.values(o.logs).forEach(log=>Object.values(log||{}).forEach(arr=>(arr||[]).forEach(s=>{if(!s.type)s.type='work';})));if(oldV<6){o.variantPrefs.verticalPull='Turnik (Pull-up — bodyweight)';o.variantPrefs.heavyPress='Incline Smith Press';o.variantPrefs.row='Seated Cable Row';if(!o.variantPrefs.volumePress)o.variantPrefs.volumePress='Incline Machine Press — Volume';if(!o.variantPrefs.hamstring||/romanian deadlift/i.test(o.variantPrefs.hamstring))o.variantPrefs.hamstring='DB Romanian Deadlift';if(o.blocks.triceps&&/overhead triceps extension/i.test(o.blocks.triceps.variant||''))o.blocks.triceps={variant:'Overhead Cable Triceps Extension',startDate:isoDate(todayObj())};if(!o.exerciseNotes['tri-overhead-cable'])o.exerciseNotes['tri-overhead-cable']='Dumbbell overhead extension biləkdə narahatlıq verirdi. Kabel/rope ilə biləyi neytral saxla.';}migrateV7(o);delete o._needRecompute;o.version=APP_VERSION;if(!PROGRAMS[o.active]||o.active==='core')o.active='three';return o;}
+function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=normalizeImported(JSON.parse(r.result));S=o;recomputeLast();persist();renderHome();toast('JSON backup bərpa olundu');}catch(e){toast('Etibarlı backup deyil');}};r.readAsText(f);inp.value='';}
 function restoreAutoBackup(){const b=Store.autoBackup();if(!b){toast('Avtomatik backup tapılmadı');return;}if(!confirm('Son avtomatik lokal backup bərpa edilsin? Cari vəziyyət də ehtiyat nüsxədə qalacaq.'))return;try{S=normalizeImported(b);persist();recomputeLast();renderHome();toast('Avtomatik backup bərpa olundu');}catch(e){toast('Backup zədəlidir');}}
 
 /* ---------- v7: WEEK TRACKER + COMPENSATION PLANNER ---------- */
@@ -1165,8 +1165,8 @@ function setWeekPlan(n){const ws=weekStartIso(todayObj());S.weekPlan[ws]=n;persi
 function muscleSets(keys){const m={};MUSCLES.forEach(x=>m[x.id]=0);keys.forEach(k=>{const log=S.logs[k]||{};Object.keys(log).forEach(n=>{const c=musclesFor(n),cnt=(log[n]||[]).filter(s=>isWorkSet(s)&&(+s.r||0)>0).length;Object.keys(c).forEach(mu=>{if(mu in m)m[mu]+=c[mu]*cnt;});});});return m;}
 function fmtN(v){return Math.abs(v-Math.round(v))<.01?String(Math.round(v)):v.toFixed(1);}
 function recommendedNextIdx(pid){const p=PROGRAMS[pid];const li=(pid in S.lastDay)?S.lastDay[pid]:null;let ni=(li===null)?0:(li+1)%p.days.length;
- if(pid==='three'){const ws=weekStartIso(todayObj()),plan=weekPlanFor(ws),keys=weekSessionKeys(ws,null),doneIds=keys.filter(k=>k.startsWith('three|')).map(k=>k.split('|')[1]),rem=plan-keys.length;
-  if(rem>0&&(rem===1||plan<=2)){const pref=['1','3','2'].find(id=>!doneIds.includes(id));if(pref)ni=p.days.findIndex(d=>d.id===pref);}}
+ if(pid==='three'){const ws=weekStartIso(todayObj()),doneIds=weekSessionKeys(ws,null).filter(k=>k.startsWith('three|')).map(k=>k.split('|')[1]);
+  const pref=['1','3','2'].find(id=>!doneIds.includes(id))||'1';ni=p.days.findIndex(d=>d.id===pref);}
  return ni;}
 function renderWeekCard(){const box=document.getElementById('weekCard');if(!box)return;const ws=weekStartIso(todayObj()),plan=weekPlanFor(ws),done=weekSessionKeys(ws,null).length,m=muscleSets(weekKeys(ws));
  const opts=[...new Set([2,3,PROGRAMS[S.active]?PROGRAMS[S.active].days.length:3])].sort((a,b)=>a-b);
@@ -1174,16 +1174,18 @@ function renderWeekCard(){const box=document.getElementById('weekCard');if(!box)
  const rem=plan-done;const note=rem<=0?'Həftə planı tamamlandı ✓':rem===1?'Növbəti məşq bu həftənin <b>son məşqi</b>dir — açanda tətbiq çatışmayan setləri təklif edəcək.':`Qalan: <b>${rem}</b> məşq.`;
  box.innerHTML=`<div class="weekcard"><div class="weekhead"><div><div class="wtl">${done}/${plan} məşq</div><div class="wsb">${fmtShort(parseIso(ws))} – ${fmtShort(parseIso(weekEndIso(ws)))}</div></div><div class="seg">${opts.map(n=>`<button class="${n===plan?'on':''}" onclick="setWeekPlan(${n})">${n} gün</button>`).join('')}</div></div>${rows}<div class="weeknote">Rəqəmlər effektiv iş setləridir (dolayı set = ½). Xətt = minimum, sağ rəqəm = hədəf. ${note}</div></div>`;}
 const COMP_EXTRA={chest:['Pec Deck','10–15'],side:['Cable Lateral Raise','12–20'],tri:['Triceps Rope Pushdown','10–15'],bi:['Cable Curl','8–15'],back:['Seated Cable Row','8–15'],rear:['Reverse Pec Deck','12–20'],quad:['Leg Press','10–15'],core:['Hanging Knee / Leg Raise','8–15']};
-const COMP_ORDER=['chest','side','tri','bi','back','rear','quad','core'];
+const COMP_ORDER=['chest','side','quad','tri','bi','back','rear','ham','core'];
 function isIsolationName(n){return /raise|curl|pushdown|extension|pec deck|fly|face pull/i.test(n)&&!/leg raise/i.test(n);}
 function computeCompensation(){const ws=weekStartIso(parseIso(curDateIso)),before=muscleSets(weekKeys(ws).filter(k=>k!==sessionKey)),have={...before};
  const pl=peekPlan();curSlots.forEach((slot,si)=>{const ex=slotEx(si),name=slotName(si);if(ex.trackOnly)return;let n;if(slot.kind==='prog')n=targetSetCount(ex.s);else if(pl.extras[name])return;else n=Math.max(2,(sessionData[name]||[]).filter(isWorkSet).length);const c=musclesFor(name);Object.keys(c).forEach(mu=>{if(mu in have)have[mu]+=c[mu]*n;});});
  const items=[];let budget=8;const names=new Set(curSlots.map((s,i)=>slotName(i)));
- COMP_ORDER.forEach(mu=>{if(budget<=0)return;const M=MUSCLES.find(x=>x.id===mu);let gap=Math.ceil(M.min-have[mu]-1e-9);if(gap<=0)return;
-  if(mu==='quad'){const add=Math.min(gap>=2?3:2,budget);items.push({type:'extra',mu,name:'Leg Press',sets:add,range:'10–15'});budget-=add;names.add('Leg Press');return;}
-  curSlots.forEach((slot,si)=>{if(gap<=0||budget<=0||slot.kind!=='prog')return;const name=slotName(si),ex=slotEx(si);if(ex.trackOnly||(musclesFor(name)[mu]||0)<1)return;const add=Math.min(isIsolationName(name)?2:1,gap,budget);items.push({type:'boost',mu,name,add});gap-=add;budget-=add;});
+ COMP_ORDER.forEach(mu=>{if(budget<=0)return;const M=MUSCLES.find(x=>x.id===mu);let gap=Math.min(3,Math.ceil(M.min-have[mu]-1e-9));if(gap<=0)return;
+  if(mu==='quad'){if(names.has('Leg Press'))return;const add=Math.min(gap>=2?3:2,budget);items.push({type:'extra',mu,name:'Leg Press',sets:add,range:'10–15'});budget-=add;names.add('Leg Press');return;}
+  if(mu==='ham'){if(curSlots.some((s,i)=>(musclesFor(slotName(i)).ham||0)>=1))return;const rdl=recentRdl();if(!rdl)return;const add=Math.min(2,budget);if(add<1)return;items.push({type:'extra',mu,name:rdl,sets:add,range:'8–12',note:'yalnız rahatdırsa'});budget-=add;names.add(rdl);return;}
+  curSlots.forEach((slot,si)=>{if(gap<=0||budget<=0||slot.kind!=='prog')return;const name=slotName(si),ex=slotEx(si);if(ex.trackOnly||(musclesFor(name)[mu]||0)<1)return;const add=Math.min(/lateral raise/i.test(name)?2:1,gap,budget);items.push({type:'boost',mu,name,add});gap-=add;budget-=add;});
   if(gap>0&&budget>0){const [en,rg]=COMP_EXTRA[mu];if(!names.has(en)){const add=Math.min(Math.max(2,gap),3,budget);items.push({type:'extra',mu,name:en,sets:add,range:rg});budget-=add;names.add(en);}}});
  const sets=items.reduce((a,x)=>a+(x.add||x.sets||0),0);return{items,sets,mins:Math.round(sets*2.2),before,have};}
+function recentRdl(){const lim=new Date(parseIso(curDateIso));lim.setDate(lim.getDate()-28);const li=isoDate(lim);let hit=null,bd='';Object.keys(S.logs).forEach(k=>{const dt=k.split('|')[2];if(k===sessionKey||dt<li)return;Object.keys(S.logs[k]||{}).forEach(n=>{if(/romanian/i.test(n)&&(S.logs[k][n]||[]).some(s=>isWorkSet(s)&&(+s.r||0)>0)&&dt>=bd){bd=dt;hit=n;}});});return hit;}
 function quadDaysAgo(){let best='';Object.keys(S.logs).forEach(k=>{if(k===sessionKey)return;const dt=k.split('|')[2],log=S.logs[k]||{};if(Object.keys(log).some(n=>(musclesFor(n).quad||0)>0&&(log[n]||[]).some(s=>isWorkSet(s)&&(+s.r||0)>0))&&dt>best)best=dt;});if(!best)return null;return Math.round((parseIso(curDateIso)-parseIso(best))/86400000);}
 function muLabel(id){const m=MUSCLES.find(x=>x.id===id);return m?m.l:id;}
 function renderPlanCard(){const box=document.getElementById('planCard');if(!box)return;if(!sessionKey||curProg==='core'||curDateIso!==isoDate(todayObj())){box.innerHTML='';return;}
@@ -1191,18 +1193,24 @@ function renderPlanCard(){const box=document.getElementById('planCard');if(!box)
  if(applied){const list=Object.keys(pl.extras).map(n=>`<li>${esc(n)} — ${esc(pl.extras[n])}</li>`).join('')+curSlots.map((s,i)=>{const b=slotBoost(slotName(i));return(s.kind==='prog'&&b)?`<li>${esc(slotName(i))} +${b} set</li>`:'';}).join('');
   box.innerHTML=`<div class="plancard"><div class="ct">✓ Kompensasiya əlavə olunub</div><div class="cb"><ul>${list}</ul>“KOMP” nişanlı hərəkətlərə bax. Təxmini müddət yuxarıda yeniləndi.</div><div class="planbtns"><button class="alt" onclick="cancelPlan()">Ləğv et</button></div></div>`;return;}
  if(S.planDismiss[sessionKey]){box.innerHTML='';return;}
+ if(isLast&&curProg==='three'){const hasQuad=curSlots.some((s,i)=>(musclesFor(slotName(i)).quad||0)>0),ups=weekSessionKeys(ws,sessionKey).filter(k=>/^three\|(1|3)\|/.test(k)).length,logged=Object.values(sessionData).some(a=>(a||[]).length);
+  if(hasQuad&&ups<2&&!logged&&!S.planDismiss[sessionKey+'#swap']){const ui=PROGRAMS.three.days.findIndex(d=>d.id===(weekSessionKeys(ws,sessionKey).some(k=>k.startsWith('three|1|'))?'3':'1'));
+   box.innerHTML=`<div class="plancard"><div class="ct">Son məşq Lower olmasın?</div><div class="cb">Bu həftə ancaq ${ups} upper məşq olub. Sinə/çiyin/qol prioritet olduğu üçün daha yaxşısı: <b>${esc(PROGRAMS.three.days[ui].name)}</b> + ayaq kompensasiyası (Leg Press).</div><div class="planbtns"><button onclick="openWorkout('three',${ui});setTimeout(markLastSession,50)">Upper-ə keç</button><button class="alt" onclick="S.planDismiss[sessionKey+'#swap']=true;persist();renderPlanCard()">Lower qalsın</button></div></div>`;return;}}
  if(isLast){const c=computeCompensation();if(!c.items.length){box.innerHTML=`<div class="plancard info"><div class="ct">Bu həftənin son məşqi (${doneBefore+1}/${plan})</div><div class="cb">Bu məşqlə bütün əzələlər həftəlik minimuma çatır ✓ Əlavə lazım deyil.</div><div class="planbtns"><button class="alt" onclick="notLastSession()">Son məşq deyil</button></div></div>`;return;}
-  const li=c.items.map(x=>x.type==='boost'?`<li><b>${esc(x.name)}</b>: +${x.add} set <span style="color:var(--muted)">(${esc(muLabel(x.mu))})</span></li>`:`<li><b>${esc(x.name)}</b>: ${x.sets}×${x.range} əlavə <span style="color:var(--muted)">(${esc(muLabel(x.mu))})</span></li>`).join('');
+  const li=c.items.map(x=>x.type==='boost'?`<li><b>${esc(x.name)}</b>: +${x.add} set <span style="color:var(--muted)">(${esc(muLabel(x.mu))})</span></li>`:`<li><b>${esc(x.name)}</b>: ${x.sets}×${x.range} əlavə <span style="color:var(--muted)">(${esc(muLabel(x.mu))}${x.note?' · '+esc(x.note):''})</span></li>`).join('');
   const gaps=COMP_ORDER.filter(mu=>{const M=MUSCLES.find(x=>x.id===mu);return c.have[mu]<M.min;}).map(mu=>`${muLabel(mu)} ${fmtN(c.have[mu])}/${MUSCLES.find(x=>x.id===mu).min}`).join(', ');
-  box.innerHTML=`<div class="plancard"><div class="ct">Bu həftənin son məşqi (${doneBefore+1}/${plan}) — kompensasiya</div><div class="cb">Bu məşqdən sonra minimuma çatmayacaq: ${esc(gaps)}. Təklif (prioritet: sinə → çiyin → qol → kürək → ayaq):<ul>${li}</ul>+${c.sets} set, ≈ +${c.mins} dəq.</div><div class="planbtns"><button onclick="applyCompensation()">Əlavə et</button><button class="alt" onclick="dismissPlan()">Lazım deyil</button><button class="alt" onclick="notLastSession()">Son məşq deyil</button></div></div>`;return;}
+  box.innerHTML=`<div class="plancard"><div class="ct">Bu həftənin son məşqi (${doneBefore+1}/${plan}) — kompensasiya</div><div class="cb">Bu məşqdən sonra minimuma çatmayacaq: ${esc(gaps)}. Təklif (prioritet: sinə → çiyin → ayaq saxlama → qol → kürək):<ul>${li}</ul>+${c.sets} set, ≈ +${c.mins} dəq.</div><div class="planbtns"><button onclick="applyCompensation()">Əlavə et</button><button class="alt" onclick="dismissPlan()">Lazım deyil</button><button class="alt" onclick="notLastSession()">Son məşq deyil</button></div></div>`;return;}
  const isUpper=!curSlots.some((s,i)=>(musclesFor(slotName(i)).quad||0)>0),qd=quadDaysAgo();
  const mini=(isUpper&&(qd===null||qd>=7))?`<div class="cb" style="margin-top:8px">🦵 Son ayaq məşqi: <b>${qd===null?'qeyd yoxdur':qd+' gün əvvəl'}</b>. Bu həftə lower günü olmayacaqsa, mini-lower əlavə et (Leg Press 3 + Leg Extension 2, ≈ +10 dəq).</div>`:'';
- box.innerHTML=`<div class="plancard info"><div class="ct">Bu həftə: ${doneBefore+1}-ci məşq (plan ${plan})</div><div class="cb">Bu həftə daha gələ bilməyəcəksənsə, bas — tətbiq çatışmayan setləri hesablayacaq.</div>${mini}<div class="planbtns"><button onclick="markLastSession()">Bu həftənin son məşqidir</button>${mini?'<button class="alt" onclick="applyMiniLower()">Mini-lower əlavə et</button>':''}<button class="alt" onclick="dismissPlan()">Gizlət</button></div></div>`;}
+ const q2=(curProg==='three'&&isUpper&&doneBefore===1&&plan>=3);
+ const head=q2?`<div class="ct">2-ci məşq: bu həftə Lower (3-cü məşq) olacaq?</div><div class="cb">Əmin deyilsənsə, “son məşqdir” seç — tətbiq ayaq və çatışmayan setləri bu məşqə əlavə edəcək. Sonra yenə gələ bilsən, Lower-i adi qaydada edərsən.</div>`:`<div class="ct">Bu həftə: ${doneBefore+1}-ci məşq (plan ${plan})</div><div class="cb">Bu həftə daha gələ bilməyəcəksənsə, bas — tətbiq çatışmayan setləri hesablayacaq.</div>`;
+ const btns=q2?`<button onclick="markLastSession()">Xeyr — bu son məşqdir</button><button class="alt" onclick="dismissPlan()">Bəli, Lower olacaq</button>`:`<button onclick="markLastSession()">Bu həftənin son məşqidir</button>${mini?'<button class="alt" onclick="applyMiniLower()">Mini-lower əlavə et</button>':''}<button class="alt" onclick="dismissPlan()">Gizlət</button>`;
+ box.innerHTML=`<div class="plancard info">${head}${q2?'':mini}<div class="planbtns">${btns}</div></div>`;}
 function markLastSession(){const ws=weekStartIso(parseIso(curDateIso));S.weekPlan[ws]=weekSessionKeys(ws,sessionKey).length+1;persist();renderPlanCard();}
 function notLastSession(){const ws=weekStartIso(parseIso(curDateIso));S.weekPlan[ws]=Math.max(weekPlanFor(ws),weekSessionKeys(ws,sessionKey).length+2);persist();renderPlanCard();}
 function dismissPlan(){S.planDismiss[sessionKey]=true;persist();renderPlanCard();}
 function addPlannedExtra(name,scheme){const pl=curPlan();pl.extras[name]=scheme;if(!sessionData[name])sessionData[name]=[];sessionExtras.add(name);S.extraBySession[sessionKey]=[...sessionExtras];}
-function applyCompensation(){const c=computeCompensation();const pl=curPlan();c.items.forEach(x=>{if(x.type==='boost'){const k=exerciseKey(x.name);pl.boost[k]=(+pl.boost[k]||0)+x.add;}else addPlannedExtra(x.name,`${x.sets}×${x.range}`);});persist();renderExercises(curDay());window.scrollTo({top:0,behavior:'smooth'});toast('Kompensasiya əlavə olundu');}
+function applyCompensation(){const c=computeCompensation();const pl=curPlan();c.items.forEach(x=>{if(x.type==='boost'){const k=exerciseKey(x.name);pl.boost[k]=(+pl.boost[k]||0)+x.add;}else addPlannedExtra(x.name,`${x.sets}×${x.range}`+(x.note?' · '+x.note:''));});persist();renderExercises(curDay());window.scrollTo({top:0,behavior:'smooth'});toast('Kompensasiya əlavə olundu');}
 function applyMiniLower(){addPlannedExtra('Leg Press','3×10–15');addPlannedExtra('Leg Extension','2×10–15');persist();renderExercises(curDay());toast('Mini-lower əlavə olundu');}
 function cancelPlan(){const pl=peekPlan();Object.keys(pl.extras).forEach(n=>{if(!(sessionData[n]||[]).length){delete sessionData[n];sessionExtras.delete(n);}});delete S.sessionPlan[sessionKey];S.extraBySession[sessionKey]=[...sessionExtras];persist();renderExercises(curDay());toast('Kompensasiya ləğv olundu');}
 
